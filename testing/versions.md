@@ -1,0 +1,7 @@
+# Testovací vydání BuildIQ
+
+| Verze | Datum | Popis |
+|---|---|---|
+| `0.0.003tst` | 10. 12. 2026 | Schválený vizuál R4, lokální Geometrie a kubatury, oddělený motiv. Academy a legislativa odkazují do hlavní aplikace; Knihovna je plánovaná. |
+
+Předchozí kandidát `0.0.002tst`: `84744d33bb6f5cdcdd82b4aab6fb53f4b861f649`. Výpočetní jádro K01 i uložené rozpracované výpočty jsou zachovány. Bez nové registrace service workeru a bez změn produkčního repozitáře.
