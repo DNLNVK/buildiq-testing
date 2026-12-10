@@ -1,0 +1,43 @@
+// BuildIQ K01.1 — pure geometry input and unit primitives.
+export const LENGTH_UNITS=Object.freeze({mm:0.001,cm:0.01,m:1});
+export function decimal(raw,{allowZero=false,integer=false}={}){
+ if(typeof raw!=="string"||!/^\d+(?:,\d+)?$/.test(raw.trim())) throw new RangeError("Zadejte číslo s desetinnou čárkou, bez oddělovačů tisíců.");
+ const n=Number(raw.trim().replace(",","."));
+ if(!Number.isFinite(n)||(!allowZero&&n<=0)||(integer&&(!Number.isSafeInteger(n)||raw.includes(",")))) throw new RangeError("Hodnota je mimo povolený rozsah.");
+ return n;
+}
+export function metres(raw,unit){if(!Object.hasOwn(LENGTH_UNITS,unit))throw new RangeError("Neznámá jednotka.");return positive(decimal(raw)*LENGTH_UNITS[unit]);}
+export function positive(n){if(!Number.isFinite(n)||n<=0)throw new RangeError("Rozměr nebo výsledek je mimo povolený rozsah.");return n;}
+export function rectangle(a,b){positive(a);positive(b);return {area:positive(a*b),perimeter:positive(2*(a+b))};}
+export function cuboid(a,b,h){positive(h);const {area}=rectangle(a,b);return {volume:positive(area*h),surface:positive(2*(area+a*h+b*h))};}
+export function withReserve(net,percent){if(!Number.isFinite(net)||net<0||!Number.isFinite(percent)||percent<0)throw new RangeError("Neplatný objem nebo rezerva.");const result=net*(1+percent/100);if(!Number.isFinite(result))throw new RangeError("Výsledek je mimo rozsah.");return result;}
+export function format(n){if(!Number.isFinite(n))throw new RangeError("Neplatný výsledek.");if(n!==0&&Math.abs(n)<0.000001)return n.toExponential(6).replace(".",",");return new Intl.NumberFormat("cs-CZ",{maximumFractionDigits:6}).format(n);}
+
+export const SHAPES=Object.freeze({
+ rectangle:{label:"Obdélník",mode:"area",fields:["a","b"],formula:"a × b",calc:([a,b])=>a*b},
+ square:{label:"Čtverec",mode:"area",fields:["a"],formula:"a²",calc:([a])=>a*a},
+ triangle:{label:"Trojúhelník",mode:"area",fields:["a","h"],formula:"a × h / 2",calc:([a,h])=>a*h/2},
+ circle:{label:"Kruh",mode:"area",fields:["d"],formula:"π × d² / 4",calc:([d])=>Math.PI*d*d/4},
+ trapezoid:{label:"Lichoběžník",mode:"area",fields:["a","b","h"],formula:"(a + b) × h / 2",calc:([a,b,h])=>(a+b)*h/2},
+ ring:{label:"Mezikruží",mode:"area",fields:["D","d"],formula:"π × (D² − d²) / 4",calc:([D,d])=>{if(d>=D)throw new RangeError("Vnitřní průměr musí být menší než vnější.");return Math.PI*(D-d)*(D+d)/4}},
+ cuboid:{label:"Kvádr",mode:"volume",fields:["a","b","h"],formula:"a × b × h",calc:([a,b,h])=>a*b*h},
+ cube:{label:"Krychle",mode:"volume",fields:["a"],formula:"a³",calc:([a])=>a*a*a},
+ cylinder:{label:"Válec",mode:"volume",fields:["d","h"],formula:"π × d² × h / 4",calc:([d,h])=>Math.PI*d*d*h/4},
+ cone:{label:"Kužel",mode:"volume",fields:["d","h"],formula:"π × d² × h / 12",calc:([d,h])=>Math.PI*d*d*h/12}
+});
+export function measure(row,mode){
+ const s=Object.hasOwn(SHAPES,row.shape)?SHAPES[row.shape]:null;
+ if(!s||s.mode!==mode)throw new RangeError("Neplatný tvar.");
+ const values=s.fields.map(k=>metres(row.values[k].raw,row.values[k].unit));
+ const single=positive(s.calc(values));
+ const count=decimal(row.count,{integer:true});
+ return {single,count,total:positive(single*count),formula:s.formula,values};
+}
+export function calculate(main, deductions, mode, reserve="0"){
+ const gross=measure(main,mode);
+ const rows=deductions.map(row=>measure(row,mode));
+ const deducted=rows.reduce((sum,row)=>sum+row.total,0);
+ if(!Number.isFinite(deducted)||deducted>gross.total)throw new RangeError("Součet odečtů nesmí překročit hrubou hodnotu.");
+ const net=gross.total-deducted;
+ return {gross,rows,deducted,net,total:withReserve(net,decimal(reserve,{allowZero:true}))};
+}
