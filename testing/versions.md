@@ -7,3 +7,4 @@
 Předchozí kandidát `0.0.002tst`: `84744d33bb6f5cdcdd82b4aab6fb53f4b861f649`. Výpočetní jádro K01 i uložené rozpracované výpočty jsou zachovány. Bez nové registrace service workeru a bez změn produkčního repozitáře.
 
 | `0.0.005tst` | 10. 12. 2026 | K01: třísloupcové UI, dynamický geometrický náhled, schematický průhledný podíl odečtů, zachovaný posuvník rezervy. |
+| `0.0.006tst` | 11. 12. 2026 | K01: pevný axonometrický náhled, stínování, kóty, ekvivalentní průhledný díl odečtů; odstraněno otáčení. |
