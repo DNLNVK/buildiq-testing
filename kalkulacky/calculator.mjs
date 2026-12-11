@@ -1,6 +1,6 @@
-import {createWorksheet,captureSVG,describeInputs} from "./worksheet.mjs?v=0.0.011tst";
-import {drawEarth} from "./earth-geometry.mjs?v=0.0.010tst";
-import {drawGeometry} from "./geometry.mjs?v=0.0.010tst";
+import {createWorksheet,captureSVG,describeInputs} from "./worksheet.mjs?v=0.0.012tst";
+import {drawEarth} from "./earth-geometry.mjs?v=0.0.012tst";
+import {drawGeometry} from "./geometry.mjs?v=0.0.012tst";
 import {SHAPES,calculate,measure,format} from "./core.mjs?v=0.0.010tst";
 const $=id=>document.getElementById(id), key="buildiq-testing-calculator-draft-v1";
 const names={a:"Délka / strana a",b:"Šířka / strana b",h:"Kolmá výška / tloušťka",d:"Průměr d",D:"Vnější průměr D"};
@@ -53,7 +53,7 @@ $("storeCalculation").onclick=()=>{
 $("clearWorksheet").onclick=()=>{if(confirm("Vymazat celý dočasný list?")){worksheet.clear();renderWorksheet()}};
 function preparePrint(){
  const host=$("printWorksheet");host.replaceChildren();
- host.append(el("h1","BuildIQ · Výpočtový list"),el("p","Verze 0.0.011tst · "+new Date().toLocaleString("cs-CZ")));
+ host.append(el("h1","BuildIQ · Výpočtový list"),el("p","Verze 0.0.012tst · "+new Date().toLocaleString("cs-CZ")));
  for(const [i,e] of worksheet.list().entries()){
   const article=el("article");article.append(el("h2",(i+1)+". "+e.name),el("p",e.date));
   for(const r of e.inputs){const p=el("p");p.append(el("strong",r.label),el("br"),document.createTextNode(r.values));article.append(p)}

@@ -27,3 +27,6 @@
 
 .calc #storeCalculation{width:100%;margin:8px 0}.calc .worksheet-row{display:flex;align-items:end;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding:8px 0}.calc .worksheet-row label{flex:1;min-width:150px}.calc .worksheet .actions{margin-top:16px}.calc .worksheet-row strong{padding:12px 0}#printWorksheet{display:none}
 @media print{@page{size:A4;margin:16mm}body{background:white!important;color:#222!important}body>*:not(#printWorksheet){display:none!important}#printWorksheet{display:block!important;font:10pt/1.4 Arial,sans-serif;color:#222;overflow-wrap:anywhere}#printWorksheet h1{font-size:20pt;color:#222}#printWorksheet h2{font-size:14pt;border-top:1px solid #bbb;padding-top:8pt}#printWorksheet h3{font-size:12pt}#printWorksheet p{margin:4pt 0;break-inside:avoid}#printWorksheet article{margin-bottom:16pt}#printWorksheet .print-figures{display:flex;gap:5mm;flex-wrap:wrap;break-inside:avoid}#printWorksheet .print-figures div{width:78mm;max-width:100%}#printWorksheet svg{width:100%;height:auto;max-height:65mm;print-color-adjust:exact;-webkit-print-color-adjust:exact;background:#f7f7f4}#printWorksheet h2,#printWorksheet h3{break-after:avoid}}
+
+/* UI-GEO-01 */
+.calc .earth-dimensions .entered{color:var(--primary);font-weight:600}.calc .earth-dimensions .unentered{color:var(--quiet)}

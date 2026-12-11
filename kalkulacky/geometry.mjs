@@ -1,9 +1,10 @@
 import {measure,format,SHAPES} from "./core.mjs?v=0.0.009tst";
 import {aggregateCuts} from "./cut-layout.mjs?v=0.0.009tst";
+import {createPreview} from "./geometry-preview.mjs?v=0.0.012tst";
 export function drawGeometry(svg,note,state,mode,extras){
  const NS="http://www.w3.org/2000/svg";
  svg.replaceChildren();
- const r=measure(state.main,mode),shape=state.main.shape,raw=r.values;
+ const preview=createPreview(state.main,mode),shape=state.main.shape,raw=preview.values,r={values:raw,count:preview.count,total:preview.actual?.total};
  let sum=0,invalid=false;const rows=[];
  for(const [index,d] of state.deductions.entries()){try{const m=measure(d,mode,{allowZero:true});sum+=m.total;rows.push({...m,shape:d.shape,name:d.name||"",index})}catch{invalid=true}}
  const plan=aggregateCuts({...r,shape},rows);
@@ -30,7 +31,7 @@ export function drawGeometry(svg,note,state,mode,extras){
  const pts=p=>p.map(q=>q.map(n=>n.toFixed(3)).join(",")).join(" ");
  const path=p=>p.length?"M"+pts(p).replaceAll(" "," L")+" Z":"";
  const line=(a,b,attrs={},parent=svg)=>make("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],...attrs},parent);
- const text=(x,y,t,attrs={})=>make("text",{x,y,"font-size":11,"font-weight":600,fill:"var(--model-dim)","text-anchor":"middle","paint-order":"stroke","stroke":"var(--surface)","stroke-width":3,"stroke-linejoin":"round",...attrs},svg,t);
+ const text=(x,y,t,attrs={})=>make("text",{x,y,"font-size":11,"font-weight":600,fill:"var(--model-dim)","text-anchor":"middle","paint-order":"stroke","stroke":"var(--surface)","stroke-width":3,"stroke-linejoin":"round",...preview.style(t),...attrs},svg,t);
  const defs=make("defs");
  const gradient=(id,stops,x1,y1,x2,y2)=>{const g=make("linearGradient",{id,x1,y1,x2,y2},defs);for(const [offset,color] of stops)make("stop",{offset,"stop-color":color},g)};
  gradient("k01-top",[[0,"var(--model-top-light)"],[1,"var(--model-top-dark)"]],0,0,1,1);
@@ -105,7 +106,7 @@ export function drawGeometry(svg,note,state,mode,extras){
   let tx=(A[0]+B[0])/2+nx*12,ty=(A[1]+B[1])/2+ny*12+4;
   tx=Math.max(47,Math.min(373,tx));ty=Math.max(12,Math.min(286,ty));text(tx,ty,caption);
  };
- const cap=(k,i)=>k+" = "+format(raw[i])+" m";
+ const cap=(k,i)=>preview.label(k);
  if(shape==="cuboid"||shape==="cube"){
   const a=v[0],b=shape==="cube"?a:v[1];
   dim([0,0,0],[a,0,0],18,cap("a",0),[0,1]);
@@ -127,11 +128,11 @@ export function drawGeometry(svg,note,state,mode,extras){
  }
  const keys=shape==="ring"?["D","d"]:shape==="trapezoid"?["a","b","h"]:shape==="triangle"?["a","h"]:shape==="cuboid"?["a","b","h"]:shape==="cylinder"||shape==="cone"?["d","h"]:shape==="circle"?["d"]:shape==="cube"||shape==="square"?["a"]:["a","b"];
  text(210,308,keys.map((k,i)=>cap(k,i)).join(" · "),{"font-size":10,"font-weight":500});
- text(210,326,"Počet kusů: "+r.count,{"font-size":10,"font-weight":500});
+ text(210,326,r.count===null?"Počet kusů: —":"Počet kusů: "+r.count,{"font-size":10,"font-weight":500});
  svg.setAttribute("aria-label",shape+"; "+keys.map((k,i)=>cap(k,i)).join(", "));
  const unit=area?"m²":"m³";
  const f=x=>Number.isFinite(x)?format(x):"mimo rozsah";
- if(extras&&rows.length){
+ if(extras&&rows.length&&preview.complete){
   const add=(tag,txt,parent=extras)=>{const e=document.createElement(tag);e.textContent=txt;parent.append(e);return e};
   add("strong","Součty rozměrů – pouze náhled");
   for(const k of Object.keys(plan.original)){
@@ -140,5 +141,5 @@ export function drawGeometry(svg,note,state,mode,extras){
    add("span",f(plan.original[k])+" − "+f(plan.sum[k])+" = "+f(plan.remaining[k])+" m",row);
   }
  }
- note.textContent=(invalid?"Některé odečty nejsou úplné. ":"")+(sum>r.total?"Součet odečtů překračuje hlavní hodnotu. ":"")+(rows.length?"Matematický součet odečtů: "+f(sum)+" "+unit+". ":"")+(plan.clamped.length?"V náhledu dosažena nula v ose "+plan.clamped.join(", ")+". ":"")+(plan.unmatched.length?"Rozměry bez odpovídající osy ("+plan.unmatched.join(", ")+") nemění náhled, ale započítávají se do výpočtu. ":"")+"Náhled je schematický, nikoli výpočet čisté geometrie.";
+ note.textContent=preview.notice+(invalid?"Některé odečty nejsou úplné. ":"")+(preview.complete&&sum>r.total?"Součet odečtů překračuje hlavní hodnotu. ":"")+(rows.length?"Matematický součet odečtů: "+f(sum)+" "+unit+". ":"")+(preview.complete&&plan.clamped.length?"V náhledu dosažena nula v ose "+plan.clamped.join(", ")+". ":"")+(plan.unmatched.length?"Rozměry bez odpovídající osy ("+plan.unmatched.join(", ")+") nemění náhled, ale započítávají se do výpočtu. ":"")+"Náhled je schematický, nikoli výpočet čisté geometrie.";
 }

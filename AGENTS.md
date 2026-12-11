@@ -10,3 +10,6 @@ Platí pro všechny vývojové chaty a agenty, kteří zapisují do tohoto repoz
 7. Produkční repozitář `DNLNVK/ckait-tp00` neupravuj bez výslovného souhlasu.
 
 Registr je kooperativní, nikoliv automatický zámek živých chatů. Bez registrace práce nelze zjistit neuložené změny. Nikdy nezveřejňuj citlivá data v Issues (repozitář je veřejný).
+
+## UI-GEO-01 – jednotný standard geometrických kalkulaček
+Každý tvar má ihned po výběru živý model. Nezadané rozměry jsou pouze pomocné (základ 10 jednotek, odlišné poměry pro názornost), kóty zobrazují pouze symbol. Platné skutečné vstupy ihned mění proporce; kóty se doplní o číslo. Výpočet, uložení a export používají výhradně skutečné vstupy, nikdy výchozí geometrii. U neplatných vztahů zobraz jasné upozornění; neúplné odečty nezapočítávej do náhledu. Rezerva geometrii nemění. Společná vrstva: kalkulacky/geometry-preview.mjs.

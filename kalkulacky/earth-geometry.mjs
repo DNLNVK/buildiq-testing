@@ -1,4 +1,5 @@
 import {measure,format,SHAPES} from "./core.mjs?v=0.0.010tst";
+import {createPreview} from "./geometry-preview.mjs?v=0.0.012tst";
 export function earthModel(shape,v){
  const [a,b,c,d,e]=v;
  let length=a,front,back,section,sectionType="Příčný řez",fill=false;
@@ -21,14 +22,14 @@ export function earthModel(shape,v){
 export function drawEarth(svg,sectionSvg,note,extras,state){
  const NS="http://www.w3.org/2000/svg";
  svg.replaceChildren();sectionSvg.replaceChildren();extras.replaceChildren();
- const r=measure(state.main,"earth"),shape=state.main.shape,raw=r.values;
+ const preview=createPreview(state.main,"earth"),r=preview.actual,shape=state.main.shape,raw=preview.values;
  const unit=Math.max(...raw),v=raw.map(x=>x/unit),m=earthModel(shape,v);
  const make=(parent,tag,attrs={},txt)=>{const e=document.createElementNS(NS,tag);for(const [k,val] of Object.entries(attrs))e.setAttribute(k,String(val));if(txt!==undefined)e.textContent=txt;parent.append(e);return e};
  const points=p=>p.map(q=>q.map(n=>n.toFixed(3)).join(",")).join(" ");
  const poly=(parent,p,fill,attrs={})=>make(parent,"polygon",{points:points(p),fill,stroke:"var(--earth-edge)","stroke-width":.8,"stroke-linejoin":"round",...attrs});
  const line=(parent,a,b,attrs={})=>make(parent,"line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"var(--model-dim)","stroke-width":.75,...attrs});
- const label=(parent,x,y,t,attrs={})=>make(parent,"text",{x,y,fill:"var(--model-dim)","font-size":11,"font-weight":600,"text-anchor":"middle","paint-order":"stroke","stroke":"var(--surface)","stroke-width":3,"stroke-linejoin":"round",...attrs},t);
- const fields=SHAPES[shape].fields,cap=k=>k+" = "+format(raw[fields.indexOf(k)])+" m";
+ const label=(parent,x,y,t,attrs={})=>make(parent,"text",{x,y,fill:"var(--model-dim)","font-size":11,"font-weight":600,"text-anchor":"middle","paint-order":"stroke","stroke":"var(--surface)","stroke-width":3,"stroke-linejoin":"round",...preview.style(t),...attrs},t);
+ const fields=SHAPES[shape].fields,cap=k=>preview.label(k);
  const defs=make(svg,"defs");
  for(const [id,a,b] of [["earth-side","--earth-soil","--earth-dark"],["earth-floor","--earth-light","--earth-soil"]]){
   const gr=make(defs,"linearGradient",{id,x1:"0%",y1:"0%",x2:"100%",y2:"100%"});
@@ -74,9 +75,10 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
  const longKey=shape==="pit"?"A":"l",widthKey=fields.includes("B")?"B":"b";
  dim(svg,P([0,-w-pad,0]),P([l,-w-pad,0]),cap(longKey),15,[0,1]);
  dim(svg,P([l,-w,0]),P([l,w,0]),cap(widthKey),16,[0,1]);
+ if(shape==="pit")dim(svg,P(m.F[1]),P(m.N[1]),cap("a"),11,[0,1]);
  if(shape!=="steppedTrench"&&shape!=="variableTrench")dim(svg,P([0,w+pad,0]),P([0,w+pad,m.fill?depth:-depth]),cap("h"),12,[-1,0]);
  label(svg,210,310,SHAPES[shape].label,{"font-size":12});
- label(svg,210,328,"Hrubý objem jednoho kusu: "+format(r.single)+" m³",{"font-size":10,"font-weight":500});
+ label(svg,210,328,r?"Hrubý objem jednoho kusu: "+format(r.single)+" m³":"Hrubý objem: —",{"font-size":10,"font-weight":500});
  svg.setAttribute("aria-label",SHAPES[shape].label+"; "+fields.map(cap).join(", "));
  const sec=m.section,xx=sec.map(p=>p[0]),zz=sec.map(p=>p[1]),minX=Math.min(...xx),maxX=Math.max(...xx),minZ=Math.min(...zz),maxZ=Math.max(...zz);
  const secScale=Math.min(234/Math.max(maxX-minX,1e-12),82/Math.max(maxZ-minZ,1e-12));
@@ -97,7 +99,7 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
  }
  sectionSvg.setAttribute("aria-label",m.sectionType+" – "+SHAPES[shape].label);
  const add=(tag,txt,parent=extras)=>{const e=document.createElement(tag);e.textContent=txt;parent.append(e);return e};
- add("strong",m.sectionType+" · rozměry");const row=add("div","");row.className="earth-dimensions";for(const k of fields)add("span",cap(k),row);
+ add("strong",m.sectionType+" · rozměry");const row=add("div","");row.className="earth-dimensions";for(const k of fields){const item=add("span",cap(k),row);item.className=Object.hasOwn(preview.entered,k)?"entered":"unentered"}
  let total=0,invalid=false;for(const deduction of state.deductions){try{total+=measure(deduction,"earth",{allowZero:true}).total}catch{invalid=true}}
- note.textContent="Náhled jednoho kusu. "+(total>0&&Number.isFinite(total)?"Odečty celkem: "+format(total)+" m³ (započteny ve výsledku; bez zadané polohy se v terénu nekreslí). ":"")+(invalid?"Některé odečty nejsou úplné. ":"")+"Rezerva nemění geometrii.";
+ note.textContent=preview.notice+"Náhled jednoho kusu. "+(total>0&&Number.isFinite(total)?"Odečty celkem: "+format(total)+" m³ (započteny ve výsledku; bez zadané polohy se v terénu nekreslí). ":"")+(invalid?"Některé odečty nejsou úplné. ":"")+"Rezerva nemění geometrii.";
 }
