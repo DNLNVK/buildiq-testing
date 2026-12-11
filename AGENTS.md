@@ -25,3 +25,6 @@ Pouze kruh, mezikruží, válec, kužel a výkopy (rýhy, stavební jáma) použ
 
 ## UI-PDF-01 – BuildIQ Signature
 Výpočtové listy mají bílý podklad A4, značku BuildIQ, střídmé IQ akcenty, souhrn výsledku nahoře a jednotlivé položky s vlastním proporcionálním modelem, číselnými kótami a postupem. Náhledy exportu vytvářej výhradně z reálných rozměrů jednotlivých položek (včetně nulových rozměrů odečtů), ne ze schematicky zmenšeného hlavního modelu ani výchozích rozměrů. Každý náhled má vlastní měřítko; tisková paleta nezávisí na motivu obrazovky. Zachovej původní jednotky a počet kusů. Při tisku více výpočtů odděl výpočty stránkou; položky nepřerušuj, pokud se vejdou na stránku. Tiskové stránkování podle možností prohlížeče.
+
+## CALC-NUM-01 – přesnost zobrazení
+Výsledky kalkulaček a mezivýsledky zobrazuj na dvě desetinná místa (včetně koncových nul), stejně v kopírování a PDF. Vnitřní aritmetiku nezaokrouhluj. Rozměry, jednotkové převody a kóty zachovej v potřebné přesnosti; zaokrouhlené výsledky v postupu označ přibližnou rovností a vysvětli plnou přesnost výpočtu.

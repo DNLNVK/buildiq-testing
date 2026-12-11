@@ -1,6 +1,6 @@
-import {measure,format,SHAPES} from "./core.mjs?v=0.0.009tst";
+import {measure,format,formatDimension,SHAPES} from "./core.mjs?v=0.0.023tst";
 import {aggregateCuts,usesProportionalCut,deductionFraction,remainingArc} from "./cut-layout.mjs?v=0.0.016tst";
-import {createPreview} from "./geometry-preview.mjs?v=0.0.022tst";
+import {createPreview} from "./geometry-preview.mjs?v=0.0.023tst";
 import {renderDimension} from "./dimension-layout.mjs?v=0.0.022tst";
 export function drawGeometry(svg,note,state,mode,extras){
  const NS="http://www.w3.org/2000/svg";
@@ -149,7 +149,7 @@ export function drawGeometry(svg,note,state,mode,extras){
  text(210,326,r.count===null?"Počet kusů: —":"Počet kusů: "+r.count,{"font-size":10,"font-weight":500});
  svg.setAttribute("aria-label",shape+"; "+keys.map((k,i)=>cap(k,i)).join(", "));
  const unit=area?"m²":"m³";
- const f=x=>Number.isFinite(x)?format(x):"mimo rozsah";
+ const f=x=>Number.isFinite(x)?formatDimension(x):"mimo rozsah";
  if(extras&&rows.length&&preview.complete){
   const add=(tag,txt,parent=extras)=>{const e=document.createElement(tag);e.textContent=txt;parent.append(e);return e};
   if(proportional){const s=add("div","Odečteno "+f(fraction*100)+" % "+(area?"plochy":"objemu"));s.className="earth-cut-summary"}else{

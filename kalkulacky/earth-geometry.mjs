@@ -1,5 +1,5 @@
-import {measure,format,SHAPES} from "./core.mjs?v=0.0.010tst";
-import {createPreview} from "./geometry-preview.mjs?v=0.0.022tst";
+import {measure,format,formatDimension,SHAPES} from "./core.mjs?v=0.0.023tst";
+import {createPreview} from "./geometry-preview.mjs?v=0.0.023tst";
 import {renderDimension} from "./dimension-layout.mjs?v=0.0.022tst";
 import {aggregateCuts,usesProportionalCut,deductionFraction} from "./cut-layout.mjs?v=0.0.016tst";
 export function earthModel(shape,v){
@@ -200,6 +200,6 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
   const summary=add("div","Odečteno "+format(fraction*100)+" % délky · "+format(total)+" m³");summary.className="earth-cut-summary";
   if(total>r.total)summary.textContent+=" · Součet převyšuje hrubý objem";
  }
- if(r&&axisPlan?.changed){add("strong","Součty rozměrů – pouze náhled");for(const k of fields){const item=add("div",k+": "+format(axisPlan.original[k])+" − "+format(axisPlan.sum[k])+" = "+format(axisPlan.remaining[k])+" m");item.className="earth-cut-summary"}if(reduced.b<axisPlan.remaining.b)add("small","Koruna je v náhledu omezena šířkou základny.");}
+ if(r&&axisPlan?.changed){add("strong","Součty rozměrů – pouze náhled");for(const k of fields){const item=add("div",k+": "+formatDimension(axisPlan.original[k])+" − "+formatDimension(axisPlan.sum[k])+" = "+formatDimension(axisPlan.remaining[k])+" m");item.className="earth-cut-summary"}if(reduced.b<axisPlan.remaining.b)add("small","Koruna je v náhledu omezena šířkou základny.");}
  note.textContent=preview.notice+"Náhled jednoho kusu. "+(total>0&&Number.isFinite(total)?"Odečty celkem: "+format(total)+" m³. "+(proportional?(r?"Průhledný konec znázorňuje podíl odečtů z délky, nikoli jejich skutečnou polohu. ":"Podíl se zobrazí po doplnění hlavního tvaru. "):"Násyp se zmenšuje po odpovídajících rozměrech. "):"")+(axisPlan?.unmatched.length?"Rozměry bez odpovídající osy ("+axisPlan.unmatched.join(", ")+") nemění náhled. ":"")+(invalid?"Některé odečty nejsou úplné. ":"")+"Rezerva nemění geometrii.";
 }

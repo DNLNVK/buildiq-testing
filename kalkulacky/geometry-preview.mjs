@@ -1,4 +1,4 @@
-import {SHAPES,metres,measure,format,decimal} from "./core.mjs?v=0.0.012tst";
+import {SHAPES,metres,measure,formatDimension,decimal} from "./core.mjs?v=0.0.023tst";
 
 // UI-GEO-01: numerical defaults are for drawing only, never for calculate().
 export const PREVIEW_DEFAULTS=Object.freeze({
@@ -37,7 +37,7 @@ export function createPreview(row,mode,{printExact=false}={}){
  try{count=decimal(row.count,{integer:true})}catch{}
  const missing=keys.filter(k=>!owns(k));
  const complete=actual!==null;
- const label=k=>owns(k)?k+" = "+format(entered[k])+" m":k;
+ const label=k=>owns(k)?k+" = "+formatDimension(entered[k])+" m":k;
  const style=t=>{
   const k=keys.find(k=>t===label(k));
   return k?{"data-dimension":k,fill:owns(k)?"var(--primary)":"var(--quiet)"}:{};

@@ -11,8 +11,10 @@ export function positive(n){if(!Number.isFinite(n)||n<=0)throw new RangeError("R
 export function rectangle(a,b){positive(a);positive(b);return {area:positive(a*b),perimeter:positive(2*(a+b))};}
 export function cuboid(a,b,h){positive(h);const {area}=rectangle(a,b);return {volume:positive(area*h),surface:positive(2*(area+a*h+b*h))};}
 export function withReserve(net,percent){if(!Number.isFinite(net)||net<0||!Number.isFinite(percent)||percent<0)throw new RangeError("Neplatný objem nebo rezerva.");const result=net*(1+percent/100);if(!Number.isFinite(result))throw new RangeError("Výsledek je mimo rozsah.");return result;}
-export function format(n){if(!Number.isFinite(n))throw new RangeError("Neplatný výsledek.");if(n!==0&&Math.abs(n)<0.000001)return n.toExponential(6).replace(".",",");return new Intl.NumberFormat("cs-CZ",{maximumFractionDigits:6}).format(n);}
+export function formatDimension(n){if(!Number.isFinite(n))throw new RangeError("Neplatný výsledek.");if(n!==0&&Math.abs(n)<0.000001)return n.toExponential(6).replace(".",",");return new Intl.NumberFormat("cs-CZ",{maximumFractionDigits:6}).format(n);}
 
+// Display quantities only; never round the arithmetic or the input dimensions.
+export function format(n){if(!Number.isFinite(n))throw new RangeError("Neplatný výsledek.");return new Intl.NumberFormat("cs-CZ",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false}).format(Object.is(n,-0)?0:n);}
 export const SHAPES=Object.freeze({
  rectangle:{label:"Obdélník",mode:"area",fields:["a","b"],formula:"a × b",calc:([a,b])=>a*b},
  square:{label:"Čtverec",mode:"area",fields:["a"],formula:"a²",calc:([a])=>a*a},
