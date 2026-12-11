@@ -12,3 +12,6 @@ Předchozí kandidát `0.0.002tst`: `84744d33bb6f5cdcdd82b4aab6fb53f4b861f649`. 
 | `0.0.008tst` | 11. 12. 2026 | K01: součet délkových rozměrů odečtů po osách, schematické zmenšení a průhledný původní obrys; matematický součet ploch/objemů nezměněn. |
 
 V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyžaduje kladné rozměry. Náhled není výpočet čistého objemu.
+
+| `0.0.009tst` | 11. 12. 2026 | Sloučení vizuálu geometrie s výpočty zemních prací; obnovení regresní ochrany. |
+| `0.0.010tst` | 11. 12. 2026 | Zemní práce: šest dynamických axonometrických modelů, technický řez, kóty, barevná paleta zeminy; společný registr vývoje. Výpočetní jádro nezměněno. Issue #1. |

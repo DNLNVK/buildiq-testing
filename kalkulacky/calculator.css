@@ -18,3 +18,9 @@
 .calc .geometry-axis-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}.calc .geometry-axis-row span{text-align:right;overflow-wrap:anywhere;font-size:12px}.calc .geometry-axis-row b{color:var(--primary)}
 
 .calc .modes{flex-wrap:wrap;gap:4px 12px}.calc .modes button{padding:10px 12px}.calc .geometry[hidden]{display:none!important}.calc .workspace:has(.geometry[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Zemní práce – palette scoped to the geometry panel; fixed axonometry + orthogonal section. */
+.calc .geometry.earth-mode{--earth-soil:#c5ae91;--earth-dark:#9b8061;--earth-light:#e0d3bf;--earth-terrain:#a2aa82;--earth-edge:#86745f}
+.dark .calc .geometry.earth-mode{--earth-soil:#9d8468;--earth-dark:#685640;--earth-light:#bfae93;--earth-terrain:#84936b;--earth-edge:#cbb99e}
+.calc .earth-section{border-top:1px solid var(--border);padding-top:12px}.calc .earth-section h3{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}.calc #earthSection{display:block;width:100%;height:auto;aspect-ratio:420/205;overflow:hidden;font-family:inherit}
+.calc .earth-dimensions{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12px;font-variant-numeric:tabular-nums}.calc .earth-legend span:nth-child(1){color:var(--earth-dark)}.calc .earth-legend span:nth-child(2){color:var(--primary)}.calc .earth-legend span:nth-child(3){color:var(--quiet)}.calc [hidden]{display:none!important}
