@@ -18,3 +18,5 @@ test("Print preview does not replace valid zero by placeholder",()=>{
  const p=createPreview(r,"volume",{printExact:true});assert.deepEqual(p.values,[1,2,0]);assert.equal(p.label("h"),"h = 0 m");assert.equal(p.actual.total,0);
  assert.equal(createPreview(r,"volume").complete,false);
 });
+
+test("Signature snapshot preserves local and global reserves",()=>{const main={...row("10","2","1"),localReserveEnabled:true,localReserve:"10"};const state={main,additions:[row("10","1","1")],deductions:[],reserve:"5"};const s=buildSignatureSnapshot(state,"volume",[{label:"Hlavní",formula:"dílčí rezerva"},{label:"Tvar",formula:"10"}],"x-",()=>[]);assert.equal(s.numbers.localReserve,2);assert.equal(s.numbers.reserveBase,32);assert.ok(Math.abs(s.numbers.reserve-1.6)<1e-10);assert.equal(s.total,"33,60 m³");assert.equal(s.shapes[0].numeric.reservePercent,10)});

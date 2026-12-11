@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {calculate} from "./core.mjs";
+const row=(a,b,h,p="0",enabled=false,count="1")=>({shape:"cuboid",count,localReserveEnabled:enabled,localReserve:p,values:Object.fromEntries(Object.entries({a,b,h}).map(([k,raw])=>[k,{raw,unit:"m"}]))});
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10);
+test("disabled local reserve preserves prior result",()=>{const x=calculate(row("10","2","1","99"),[],"volume","5",[row("10","1","1")]);near(x.total,31.5);assert.equal(x.localReserve,0)});
+test("local and global reserves compound",()=>{const x=calculate(row("10","2","1","10",true),[],"volume","5",[row("10","1","1")]);near(x.localReserve,2);near(x.reserveBase,32);near(x.globalReserve,1.6);near(x.total,33.6);assert.equal(x.gross.total,30)});
+test("deductions remain geometric and have no reserve",()=>{const x=calculate(row("10","2","1","10",true),[row("2","1","1","50",true)],"volume","5",[row("10","1","1","20",true)]);near(x.net,28);near(x.localReserve,4);near(x.total,33.6)});
+test("reserve on repeated row and decimal manual entry",()=>{const x=calculate(row("2","1","1","7,5",true,"3"),[],"volume");near(x.localReserve,.45);near(x.total,6.45)});
+test("invalid enabled reserve rejects calculation",()=>{for(const p of ["-1","abc",""])assert.throws(()=>calculate(row("1","1","1",p,true),[],"volume"));assert.throws(()=>calculate(row("1","1","1","100",true),[row("2","1","1")],"volume"))});
+test("local reserve on area",()=>{const a={shape:"rectangle",count:"1",localReserveEnabled:true,localReserve:"5",values:{a:{raw:"2",unit:"m"},b:{raw:"3",unit:"m"}}};near(calculate(a,[],"area").total,6.3)});

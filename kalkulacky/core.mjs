@@ -50,7 +50,8 @@ export function measure(row,mode,{allowZero=false}={}){
  return {single,count,total:single===0?0:positive(single*count),formula:s.formula,values};
 }
 export function calculate(main, deductions, mode, reserve="0", additions=[]){
- const primary=measure(main,mode), added=additions.map(row=>measure(row,mode));
+ const positiveRow=row=>{const r=measure(row,mode);const reservePercent=row.localReserveEnabled===true?decimal(row.localReserve??"0",{allowZero:true}):0;const localReserve=withReserve(r.total,reservePercent)-r.total;return {...r,reservePercent,localReserve};};
+ const primary=positiveRow(main), added=additions.map(positiveRow);
  const gross={...primary,total:positive(primary.total+added.reduce((s,r)=>s+r.total,0))};
  const rows=deductions.map(row=>measure(row,mode,{allowZero:true}));
  let deducted=rows.reduce((sum,row)=>sum+row.total,0);
@@ -58,5 +59,8 @@ export function calculate(main, deductions, mode, reserve="0", additions=[]){
  if(!Number.isFinite(deducted))throw new RangeError("Součet odečtů je mimo rozsah.");
  if(deducted>gross.total){const excess=deducted-gross.total;const tolerance=4*Number.EPSILON*Math.max(gross.total,deducted);if(excess>tolerance)throw new RangeError("Součet odečtů nesmí překročit hrubou hodnotu.");deducted=gross.total;}
  const net=gross.total-deducted;
- return {gross,primary,added,rows,deducted,net,total:withReserve(net,decimal(reserve,{allowZero:true}))};
+ const localReserve= [primary,...added].reduce((sum,r)=>sum+r.localReserve,0);
+ const reserveBase=net+localReserve;
+ const total=withReserve(reserveBase,decimal(reserve,{allowZero:true}));
+ return {gross,primary,added,rows,deducted,net,localReserve,reserveBase,globalReserve:total-reserveBase,total};
 }

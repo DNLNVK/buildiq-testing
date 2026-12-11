@@ -1,4 +1,4 @@
-import {format,formatDimension,SHAPES,calculate} from "./core.mjs?v=0.0.024tst";
+import {format,formatDimension,SHAPES,calculate} from "./core.mjs?v=0.0.027tst";
 import {captureSVG,describeInputs,groupPrintShapes} from "./worksheet.mjs?v=0.0.024tst";
 import {drawGeometry} from "./geometry.mjs?v=0.0.024tst";
 import {drawEarth} from "./earth-geometry.mjs?v=0.0.024tst";
@@ -8,8 +8,8 @@ export const PRINT_PALETTE=Object.freeze({
 });
 export function printNumbers(result,reserve,mode){
  const unit=mode==="area"?"m²":"m³";
- return {unit,gross:result.gross.total,deducted:result.deducted,net:result.net,reserve:result.total-result.net,total:result.total,reservePercent:reserve,
- items:[result.primary,...result.added,...result.rows].map(r=>({single:r.single,total:r.total,count:r.count,values:r.values}))};
+ return {unit,gross:result.gross.total,deducted:result.deducted,net:result.net,reserve:result.globalReserve,localReserve:result.localReserve,reserveBase:result.reserveBase,total:result.total,reservePercent:reserve,
+ items:[result.primary,...result.added,...result.rows].map(r=>({single:r.single,total:r.total,count:r.count,values:r.values,reservePercent:r.reservePercent??0,localReserve:r.localReserve??0}))};
 }
 export function buildSignatureSnapshot(state,mode,steps,prefix,drawFigures=renderPrintFigures){
  const result=calculate(state.main,state.deductions,mode,state.reserve,state.additions);
@@ -44,8 +44,8 @@ export function renderSignature(host,entries,version,date){
   const meta=el("div",undefined,"signature-meta");meta.append(el("strong","VÝPOČTOVÝ LIST"),el("span","K01 / "+modeNames[e.mode]),el("span",e.date||date));
   head.append(brand,meta);a.append(head,el("h1",e.name),el("p","Geometrie a kubatury · "+e.shapes.length+" položek · rezerva "+e.reserve+" %"+(entries.length>1?" · výpočet "+(i+1)+" / "+entries.length:""),"signature-subtitle"));
   const n=e.numbers,u=n.unit,hero=el("section",undefined,"signature-result"),left=el("div",undefined,"signature-total"),right=el("div",undefined,"signature-breakdown");
-  left.append(el("div","VÝSLEDEK VČETNĚ REZERVY","signature-eyebrow"),el("strong",val(n.total,u),"signature-number"),el("p",format(n.net)+" × (1 + "+n.reservePercent+" / 100) ≈ "+val(n.total,u)));
-  for(const [label,value] of [["Hrubá hodnota",val(n.gross,u)],["Odečty","−"+val(n.deducted,u)],["Čistá hodnota",val(n.net,u)],["Rezerva "+n.reservePercent+" %","+"+val(n.reserve,u)]]){
+  left.append(el("div","VÝSLEDEK VČETNĚ REZERVY","signature-eyebrow"),el("strong",val(n.total,u),"signature-number"),el("p",format(n.reserveBase)+" × (1 + "+n.reservePercent+" / 100) ≈ "+val(n.total,u)));
+  for(const [label,value] of [["Hrubá hodnota",val(n.gross,u)],["Odečty","−"+val(n.deducted,u)],["Čistá hodnota",val(n.net,u)],["Dílčí rezervy","+"+val(n.localReserve,u)],["Celková rezerva "+n.reservePercent+" %","+"+val(n.reserve,u)]]){
    const line=el("div",undefined,"signature-line");line.append(el("span",label),el("strong",value));right.append(line);
   }
   hero.append(left,right);a.append(hero,el("h2","ROZPIS VÝPOČTU","signature-section-title"));
