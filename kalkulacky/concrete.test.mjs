@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {concreteQuantity,CONCRETE_TYPES} from "./concrete.mjs";
+const v=(raw,unit="m")=>({raw,unit});
+const rect={a:v("12"),b:v("8"),h:v("250","mm")};
+const round={d:v("2"),h:v("3")};
+test("all rectangular construction types",()=>{for(const type of ["strip","footing","foundationSlab","wall","column","beam","slab"]){const x=concreteQuantity({type,values:rect});assert.equal(x.total,24);assert.equal(x.formwork.total,0)}});
+test("round column and pile",()=>{const x=concreteQuantity({type:"roundColumn",values:round,faces:["side"]});assert.ok(Math.abs(x.total-3*Math.PI)<1e-12);assert.ok(Math.abs(x.formwork.total-6*Math.PI)<1e-12);assert.equal(concreteQuantity({type:"pile",values:round}).formwork,null);assert.throws(()=>concreteQuantity({type:"pile",values:round,faces:["side"]}))});
+test("selected faces, quantity and independent reserve",()=>{const x=concreteQuantity({type:"strip",values:rect,count:"2",faces:["a1","a2","b1","b2"],reserve:"10"});assert.ok(Math.abs(x.total-52.8)<1e-12);assert.equal(x.formwork.total,20)});
+test("deductions and separately entered formwork deduction",()=>{const x=concreteQuantity({type:"wall",values:rect,faces:["top"],deductions:[{shape:"cuboid",count:"4",values:{a:v("0,5"),b:v("0,5"),h:v("0,25")}}],reserve:"5",formworkAdjustment:"1"});assert.equal(x.net,23.75);assert.equal(x.formwork.total,95);assert.ok(Math.abs(x.total-24.9375)<1e-12)});
+test("reject invalid inputs",()=>{for(const p of [{reserve:"2.5"},{count:"0"},{faces:["top","top"]},{faces:["fake"]},{formworkAdjustment:"1"},{type:"unknown"}])assert.throws(()=>concreteQuantity({type:"strip",values:rect,...p}));assert.throws(()=>concreteQuantity({type:"strip",values:{...rect,h:v("0")}}))});
+test("all faces and zero deduction",()=>{const x=concreteQuantity({type:"footing",values:rect,faces:CONCRETE_TYPES.footing.faces,deductions:[{shape:"cube",count:"1",values:{a:v("0")}}]});assert.equal(x.formwork.total,202);assert.equal(x.total,24)});
