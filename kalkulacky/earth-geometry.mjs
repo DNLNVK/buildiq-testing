@@ -1,6 +1,6 @@
 import {measure,format,SHAPES} from "./core.mjs?v=0.0.010tst";
-import {createPreview} from "./geometry-preview.mjs?v=0.0.012tst";
-import {renderDimension} from "./dimension-layout.mjs?v=0.0.013tst";
+import {createPreview} from "./geometry-preview.mjs?v=0.0.022tst";
+import {renderDimension} from "./dimension-layout.mjs?v=0.0.022tst";
 import {aggregateCuts,usesProportionalCut,deductionFraction} from "./cut-layout.mjs?v=0.0.016tst";
 export function earthModel(shape,v){
  const [a,b,c,d,e]=v;
@@ -34,8 +34,8 @@ export function splitEarthLength(model,fraction){
 export function drawEarth(svg,sectionSvg,note,extras,state){
  const NS="http://www.w3.org/2000/svg";
  svg.replaceChildren();sectionSvg.replaceChildren();extras.replaceChildren();
- const preview=createPreview(state.main,"earth"),r=preview.actual,shape=state.main.shape,raw=preview.values;
- const unit=Math.max(...raw),v=raw.map(x=>x/unit),m=earthModel(shape,v);
+ const preview=createPreview(state.main,"earth",{printExact:state.printExact===true}),r=preview.actual,shape=state.main.shape,raw=preview.values;
+ const unit=Math.max(...raw)||1,v=raw.map(x=>x/unit),m=earthModel(shape,v);
  let total=0,invalid=false;const rows=[];for(const deduction of state.deductions){try{const d=measure(deduction,"earth",{allowZero:true});total+=d.total;rows.push({...d,shape:deduction.shape})}catch{invalid=true}}
  const proportional=usesProportionalCut(shape),fraction=proportional?earthDeductionFraction(r?.total,total):0,split=splitEarthLength(m,fraction);
  const axisPlan=proportional?null:aggregateCuts({shape,values:raw},rows);
@@ -160,7 +160,7 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
   }
  }
  const occupied=[],silhouette=ext.map(P);
- const iso=(a,b,k,gap,prefer)=>renderDimension(P(a),P(b),silhouette,{caption:cap(k),gap,prefer,occupied},(a,b,attrs)=>line(svg,a,b,attrs),(x,y,t,attrs)=>label(svg,x,y,t,attrs));
+ const iso=(a,b,k,gap,prefer)=>renderDimension(P(a),P(b),silhouette,{caption:cap(k),gap,prefer,occupied,fontSize:state.printExact?14:11},(a,b,attrs)=>line(svg,a,b,attrs),(x,y,t,attrs)=>label(svg,x,y,t,attrs));
  const longKey=shape==="pit"?"A":"l",widthKey=fields.includes("B")?"B":"b";
  // Reference the opening/base edges themselves, not the illustrative terrain shoulder.
  if(shape==="pit")iso(m.F[1],m.N[1],"a",12,[0,1]);
@@ -183,7 +183,7 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
  line(sectionSvg,[left,top],[right,top],{stroke:"var(--primary)","stroke-dasharray":"4 3"});
  if(shape==="variableTrench"&&fraction>0){const t=split.t,z=-(v[2]+(v[3]-v[2])*t);poly(sectionSvg,[[split.station,0],[split.station,z],[l,-v[3]],[l,0]].map(Q),"var(--model-ghost)",{"fill-opacity":.18,stroke:"var(--primary)","stroke-dasharray":"4 3","data-part":"deduction"})}
  const sectionOccupied=[];
- const d=(a,b,k,off,pref)=>renderDimension(Q(a),Q(b),q,{caption:cap(k),gap:off,prefer:pref,occupied:sectionOccupied,frame:[0,0,420,205]},(a,b,attrs)=>line(sectionSvg,a,b,attrs),(x,y,t,attrs)=>label(sectionSvg,x,y,t,attrs));
+ const d=(a,b,k,off,pref)=>renderDimension(Q(a),Q(b),q,{caption:cap(k),gap:off,prefer:pref,occupied:sectionOccupied,frame:[0,0,420,205],fontSize:state.printExact?14:11},(a,b,attrs)=>line(sectionSvg,a,b,attrs),(x,y,t,attrs)=>label(sectionSvg,x,y,t,attrs));
  if(shape==="variableTrench"){d([0,0],[l,0],"l",14,[0,-1]);d([0,0],[0,-v[2]],"h",16,[-1,0]);d([l,0],[l,-v[3]],"H",17,[1,0])}
  else if(shape==="embankment"){d([-v[2]/2,0],[v[2]/2,0],"B",15,[0,1]);d([-v[1]/2,v[3]],[v[1]/2,v[3]],"b",13,[0,-1]);d([w,0],[w,v[3]],"h",18,[1,0])}
  else {

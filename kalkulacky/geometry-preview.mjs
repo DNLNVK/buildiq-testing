@@ -7,12 +7,13 @@ export const PREVIEW_DEFAULTS=Object.freeze({
  trench:[10,10,10],slopeTrench:[10,6,10,10],pit:[6,6,10,10,10],
  variableTrench:[10,10,6,10],steppedTrench:[10,6,10,5,5],embankment:[10,6,10,10]
 });
-export function createPreview(row,mode){
+export function createPreview(row,mode,{printExact=false}={}){
  const shape=SHAPES[row.shape],keys=shape.fields;
  const dimensions={},entered={},invalid=[],adjusted=[];
+ const exact=printExact?measure(row,mode,{allowZero:true}):null;
  for(const [i,k] of keys.entries()){
   const field=row.values?.[k];
-  try{const n=metres(field.raw,field.unit);dimensions[k]=n;entered[k]=n}
+  try{const n=exact?exact.values[i]:metres(field.raw,field.unit);dimensions[k]=n;entered[k]=n}
   catch{dimensions[k]=PREVIEW_DEFAULTS[row.shape][i];if(field?.raw?.trim())invalid.push(k)}
  }
  // Preserve supplied values when only one member of a constrained pair is entered.
@@ -32,7 +33,7 @@ export function createPreview(row,mode){
  if(["slopeTrench","steppedTrench","embankment","pit"].includes(row.shape))relation("B","b");
  if(row.shape==="pit")relation("A","a");
  let actual=null,count=null;
- try{actual=measure(row,mode)}catch{}
+ try{actual=exact||measure(row,mode)}catch{}
  try{count=decimal(row.count,{integer:true})}catch{}
  const missing=keys.filter(k=>!owns(k));
  const complete=actual!==null;

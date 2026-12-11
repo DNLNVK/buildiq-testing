@@ -32,3 +32,4 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 | `0.0.020tst` | 11. 12. 2026 | K01.10: sčítání geometrických tvarů, samostatné živé modely, výpočtový postup a PDF. Issue #12. |
 
 | `0.0.021tst` | 11. 12. 2026 | K01: PDF – vstupy, výpočet a náhled každého tvaru pohromadě; souhrn na konci. Issue #13. |
+| `0.0.022tst` | 11. 12. 2026 | K01: schválený PDF koncept B / BuildIQ Signature, samostatné proporcionální náhledy a číselné kóty, skutečný souhrn, světlý tisk, pravidlo druhého pokusu po prodlevě. Issue #14. |

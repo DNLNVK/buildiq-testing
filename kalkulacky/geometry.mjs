@@ -1,18 +1,18 @@
 import {measure,format,SHAPES} from "./core.mjs?v=0.0.009tst";
 import {aggregateCuts,usesProportionalCut,deductionFraction,remainingArc} from "./cut-layout.mjs?v=0.0.016tst";
-import {createPreview} from "./geometry-preview.mjs?v=0.0.012tst";
-import {renderDimension} from "./dimension-layout.mjs?v=0.0.013tst";
+import {createPreview} from "./geometry-preview.mjs?v=0.0.022tst";
+import {renderDimension} from "./dimension-layout.mjs?v=0.0.022tst";
 export function drawGeometry(svg,note,state,mode,extras){
  const NS="http://www.w3.org/2000/svg";
  svg.replaceChildren();
- const preview=createPreview(state.main,mode),shape=state.main.shape,raw=preview.values,r={values:raw,count:preview.count,total:preview.actual?.total};
+ const preview=createPreview(state.main,mode,{printExact:state.printExact===true}),shape=state.main.shape,raw=preview.values,r={values:raw,count:preview.count,total:preview.actual?.total};
  let sum=0,invalid=false;const rows=[];
  for(const [index,d] of state.deductions.entries()){try{const m=measure(d,mode,{allowZero:true});sum+=m.total;rows.push({...m,shape:d.shape,name:d.name||"",index})}catch{invalid=true}}
  const proportional=usesProportionalCut(shape),fraction=proportional?deductionFraction(r.total,sum):0;
  const plan=aggregateCuts({...r,shape},rows);
  if(extras)extras.replaceChildren();
  // Normalize before projection to keep very large/small valid dimensions finite.
- const divisor=Math.max(...raw),v=raw.map(x=>x/divisor);
+ const divisor=Math.max(...raw)||1,v=raw.map(x=>x/divisor);
  const area=mode==="area";
  const circle=(d)=>Array.from({length:96},(_,i)=>[d/2*Math.cos(i*Math.PI/48),d/2*Math.sin(i*Math.PI/48)]);
  const rect=(a,b)=>[[0,0],[a,0],[a,b],[0,b]];
@@ -115,7 +115,7 @@ export function drawGeometry(svg,note,state,mode,extras){
  // Technical dimensions: use the actual measured reference points, not fixed offsets.
  const silhouette=foot.flatMap(([x,y])=>[point(x,y,0),point(cone?0:x,cone?0:y,height)]);
  const occupied=[];
- const dim=(p,q,gap,caption,prefer)=>renderDimension(point(...p),point(...q),silhouette,{gap,caption,prefer,occupied},(a,b,attrs)=>line(a,b,attrs),text);
+ const dim=(p,q,gap,caption,prefer)=>renderDimension(point(...p),point(...q),silhouette,{gap,caption,prefer,occupied,fontSize:state.printExact?14:11},(a,b,attrs)=>line(a,b,attrs),text);
  const cap=k=>preview.label(k);
  if(shape==="cuboid"||shape==="cube"){
   const a=v[0],b=shape==="cube"?a:v[1];

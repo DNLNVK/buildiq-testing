@@ -1,7 +1,8 @@
 import {baseShape,shapeOptions,regularShape} from "./shape-options.mjs?v=0.0.020tst";
-import {createWorksheet,captureSVG,describeInputs,groupPrintShapes} from "./worksheet.mjs?v=0.0.021tst";
-import {drawEarth} from "./earth-geometry.mjs?v=0.0.016tst";
-import {drawGeometry} from "./geometry.mjs?v=0.0.016tst";
+import {createWorksheet} from "./worksheet.mjs?v=0.0.022tst";
+import {buildSignatureSnapshot,renderSignature} from "./print-signature.mjs?v=0.0.022tst";
+import {drawEarth} from "./earth-geometry.mjs?v=0.0.022tst";
+import {drawGeometry} from "./geometry.mjs?v=0.0.022tst";
 import {SHAPES,calculate,measure,format} from "./core.mjs?v=0.0.020tst";
 import {usesProportionalCut} from "./cut-layout.mjs?v=0.0.016tst";
 const $=id=>document.getElementById(id), key="buildiq-testing-calculator-draft-v1";
@@ -64,48 +65,15 @@ function renderWorksheet(){
 }
 $("storeCalculation").onclick=()=>{
  if(!result)return;
- const prefix="biq-snapshot-"+(++snapshotSerial)+"-";
- const primary=[captureSVG($("geometry"),prefix+"a-")];
- if(mode==="earth")primary.push(captureSVG($("earthSection"),prefix+"b-"));
- const figureGroups=[primary];
- const cards=Array.from($("additionalModels").children);
- for(const [i,card] of cards.entries())figureGroups.push(Array.from(card.querySelectorAll("svg"),(s,j)=>captureSVG(s,prefix+"extra-"+i+"-"+j+"-")));
- // Without additions, the existing main preview incorporates deductions schematically.
- // Render individual deduction figures for the print snapshot only, without modifying the live layout.
- if(!state.additions.length&&state.deductions.length){
-  const host=el("div");host.style.position="absolute";host.style.left="-10000px";host.style.width="420px";$("geometry").closest("section").append(host);
-  try{for(const [i,row] of state.deductions.entries()){
-   const model=document.createElementNS("http://www.w3.org/2000/svg","svg"),section=document.createElementNS("http://www.w3.org/2000/svg","svg");
-   model.setAttribute("viewBox","0 0 420 340");section.setAttribute("viewBox","0 0 420 205");
-   const note=el("p"),extras=el("div"),preview={main:row,deductions:[],reserve:"0"};
-   host.append(model,section,note,extras);let figs=[];
-   try{if(SHAPES[row.shape].mode==="earth"){drawEarth(model,section,note,extras,preview);figs=[captureSVG(model,prefix+"ded-"+i+"-a-"),captureSVG(section,prefix+"ded-"+i+"-b-")]}else{drawGeometry(model,note,preview,SHAPES[row.shape].mode,extras);figs=[captureSVG(model,prefix+"ded-"+i+"-a-")]}}catch{}
-   figureGroups.push(figs);host.replaceChildren();
-  }}finally{host.remove()}
- }
- const inputs=describeInputs(state,SHAPES),steps=Array.from($("formula").children,p=>({label:p.querySelector("strong")?.textContent||"",formula:p.lastChild?.textContent||""}));
- const grouped=groupPrintShapes(inputs,steps,figureGroups);
- worksheet.add({name:$("calculationName").value.trim()||SHAPES[state.main.shape].label,date:new Date().toLocaleString("cs-CZ"),mode,reserve:state.reserve,total:$("total").textContent,...grouped,note:state.additions.length?"Samostatné náhledy jednotlivých tvarů.":$("geometryNote").textContent,help:$(mode==="earth"?"earthHelp":"geometryHelp").textContent});
+ try{
+  const steps=Array.from($("formula").children,p=>({label:p.querySelector("strong")?.textContent||"",formula:p.lastChild?.textContent||""}));
+  const snapshot=buildSignatureSnapshot(state,mode,steps,"biq-snapshot-"+(++snapshotSerial)+"-");
+  worksheet.add({name:$("calculationName").value.trim()||SHAPES[state.main.shape].label,date:new Date().toLocaleString("cs-CZ"),...snapshot});
+ }catch(e){$("notice").textContent="Výpočtový list se nepodařilo vytvořit: "+e.message;return}
  $("calculationName").value="";renderWorksheet();$("notice").textContent="Výpočet přidán do dočasného listu.";
 };
 $("clearWorksheet").onclick=()=>{if(confirm("Vymazat celý dočasný list?")){worksheet.clear();renderWorksheet()}};
-function preparePrint(){
- const host=$("printWorksheet");host.replaceChildren();
- host.append(el("h1","BuildIQ · Výpočtový list"),el("p","Verze 0.0.021tst · "+new Date().toLocaleString("cs-CZ")));
- for(const [i,e] of worksheet.list().entries()){
-  const article=el("article");article.append(el("h2",(i+1)+". "+e.name),el("p",e.date));
-  for(const shape of e.shapes){
-   const block=el("section");block.className="print-shape";
-   block.append(el("h3",shape.input.label),el("p",shape.input.values),el("p",shape.step.formula));
-   const figs=el("div");figs.className="print-figures";
-   for(const svg of shape.figures){const d=el("div");d.innerHTML=svg;figs.append(d)}
-   block.append(figs);article.append(block);
-  }
-  article.append(el("h3","Souhrn výpočtu"),el("p","Rezerva: "+e.reserve+" %"));
-  for(const s of e.summary){const p=el("p");p.append(el("strong",s.label),el("br"),document.createTextNode(s.formula));article.append(p)}
-  article.append(el("p",e.note),el("p",e.help),el("h3","Výsledek: "+e.total));host.append(article);
- }
-}
+function preparePrint(){renderSignature($("printWorksheet"),worksheet.list(),"0.0.022tst",new Date().toLocaleDateString("cs-CZ"))}
 $("exportWorksheet").onclick=()=>{if(!worksheet.list().length)return;preparePrint();window.print()};
 window.addEventListener("afterprint",()=>$("printWorksheet").replaceChildren());
 function resetSession(){saved=defaults();mode=saved.mode;state=saved[mode];worksheet.clear();snapshotSerial=0;$("calculationName").value="";$("printWorksheet").replaceChildren();renderWorksheet();render()}
