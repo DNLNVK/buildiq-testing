@@ -65,3 +65,20 @@
 .biq-portal .module .module-icon{display:block;width:88px;height:88px;object-fit:contain;flex:none;margin:0 0 12px;}
 .biq-portal.dark .module .module-icon{filter:brightness(1.13) drop-shadow(0 0 1px #ffffff38);}
 @media(max-width:800px){.biq-portal .module .module-icon{width:72px;height:72px;margin-bottom:8px;}.biq-portal .module{min-height:152px;}}
+
+/* UI-INT-01: shared interactive affordance, without changing behavior or disabled controls. */
+@media screen{
+ :is(.biq-portal,.biq-academy,.biq-law){--iq-hover:color-mix(in srgb,var(--iq) 13%,var(--surface));--iq-hover-border:color-mix(in srgb,var(--iq) 45%,var(--border))}
+ :is(.biq-portal,.biq-academy,.biq-law) details>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid transparent;border-radius:5px;cursor:pointer;min-height:44px;overflow-wrap:anywhere;transition:background-color .15s,border-color .15s,color .15s}
+ :is(.biq-portal,.biq-academy,.biq-law) details>summary::-webkit-details-marker{display:none}
+ :is(.biq-portal,.biq-academy,.biq-law) details>summary::marker{content:""}
+ :is(.biq-portal,.biq-academy,.biq-law) details>summary::before,:is(.biq-portal,.biq-academy,.biq-law) button[aria-expanded]::before{content:"";display:inline-block;flex:0 0 7px;width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);margin:0 6px 0 1px;color:var(--primary);transition:transform .15s}
+ :is(.biq-portal,.biq-academy,.biq-law) details[open]>summary::before,:is(.biq-portal,.biq-academy,.biq-law) button[aria-expanded=true]::before{transform:rotate(45deg) translateY(-2px)}
+ :is(.biq-portal,.biq-academy,.biq-law) :is(button,input[type=button],input[type=submit],summary,[role=button],select):not(:disabled):not([aria-disabled=true]):is(:hover,:focus-visible){background-color:var(--iq-hover);color:var(--primary);border-color:var(--iq-hover-border)}
+ :is(.biq-portal,.biq-academy,.biq-law) :is(a[href],button,input[type=button],input[type=submit],summary,[role=button],select):not(:disabled):not([aria-disabled=true]):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+ .biq-portal :is(.mast nav a[href],.wordmark,.theme-btn,a.module[href]):not([aria-disabled=true]):is(:hover,:focus-visible){background-color:var(--iq-hover);color:var(--primary);border-radius:5px}
+ .biq-portal .mast nav a[href]{padding:4px 5px}
+ .biq-portal .theme-btn{border-radius:5px}
+ .biq-portal .portal-search button:not(:disabled):is(:hover,:focus-visible){background-color:var(--iq);color:var(--ink);filter:none}
+}
+@media(prefers-reduced-motion:reduce){:is(.biq-portal,.biq-academy,.biq-law) details>summary::before,:is(.biq-portal,.biq-academy,.biq-law) button[aria-expanded]::before{transition:none}}

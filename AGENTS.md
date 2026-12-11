@@ -28,3 +28,6 @@ Výpočtové listy mají bílý podklad A4, značku BuildIQ, střídmé IQ akcen
 
 ## CALC-NUM-01 – přesnost zobrazení
 Výsledky kalkulaček a mezivýsledky zobrazuj na dvě desetinná místa (včetně koncových nul), stejně v kopírování a PDF. Vnitřní aritmetiku nezaokrouhluj. Rozměry, jednotkové převody a kóty zachovej v potřebné přesnosti; zaokrouhlené výsledky v postupu označ přibližnou rovností a vysvětli plnou přesnost výpočtu.
+
+## UI-INT-01 – jednotná interakce
+Všechny aktivní tlačítkové prvky, navigační záložky a klikatelné karty používají jemný IQ zelený hover a viditelný focus; neaktivní prvky hover nemají. Rozbalovací prvky používají jednotnou šipku doprava při sbalení a dolů při rozbalení (nativní details/summary nebo aria-expanded). Obyčejná akční tlačítka nemají falešnou rozbalovací šipku. Kliknutí na kartu složeného tvaru přepíná hlavní náhled a editor téže položky, nikoliv výpočet. Výběr je pouze stav UI; celkový výsledek a export zůstávají nezávislé. Společný styl v design.css.
