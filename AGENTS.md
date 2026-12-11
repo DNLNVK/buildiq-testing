@@ -13,3 +13,6 @@ Registr je kooperativní, nikoliv automatický zámek živých chatů. Bez regis
 
 ## UI-GEO-01 – jednotný standard geometrických kalkulaček
 Každý tvar má ihned po výběru živý model. Nezadané rozměry jsou pouze pomocné (základ 10 jednotek, odlišné poměry pro názornost), kóty zobrazují pouze symbol. Platné skutečné vstupy ihned mění proporce; kóty se doplní o číslo. Výpočet, uložení a export používají výhradně skutečné vstupy, nikdy výchozí geometrii. U neplatných vztahů zobraz jasné upozornění; neúplné odečty nezapočítávej do náhledu. Rezerva geometrii nemění. Společná vrstva: kalkulacky/geometry-preview.mjs.
+
+## UI-GEO-02 – technické kótování
+Kóty musí být ukotveny ve skutečných referenčních bodech měřeného rozměru, vyneseny vně promítnutého obrysu, s čitelným popiskem rovnoběžným s kótovací čarou. Skryté části vynášecích čar jsou jemně přerušované. Výchozí kóty bez čísla zůstávají. Používej společný modul kalkulacky/dimension-layout.mjs; kontroluj dlouhé, nízké, vysoké a úzké tvary a kolize popisků. Geometrie ani výpočet se kótováním nemění.

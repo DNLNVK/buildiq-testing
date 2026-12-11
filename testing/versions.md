@@ -18,3 +18,4 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 
 | `0.0.011tst` | 11. 12. 2026 | K01.5: dočasná relace, reset při opuštění, výpočtový list a tisk PDF se SVG. Issue #2. |
 | `0.0.012tst` | 11. 12. 2026 | K01: UI-GEO-01, živé výchozí modely všech 16 tvarů, nezadané kóty bez hodnot, reakce na každý platný vstup; výpočty a dočasný list/PDF zachovány. Issue #3. |
+| `0.0.013tst` | 11. 12. 2026 | K01: UI-GEO-02, technické kóty vně projekce, skutečné referenční body válce/kužele a zemních prací, vynášecí čáry, šikmé popisky a kontrola kolizí. Issue #4. |

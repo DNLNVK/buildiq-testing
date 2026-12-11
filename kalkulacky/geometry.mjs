@@ -1,6 +1,7 @@
 import {measure,format,SHAPES} from "./core.mjs?v=0.0.009tst";
 import {aggregateCuts} from "./cut-layout.mjs?v=0.0.009tst";
 import {createPreview} from "./geometry-preview.mjs?v=0.0.012tst";
+import {renderDimension} from "./dimension-layout.mjs?v=0.0.013tst";
 export function drawGeometry(svg,note,state,mode,extras){
  const NS="http://www.w3.org/2000/svg";
  svg.replaceChildren();
@@ -25,8 +26,8 @@ export function drawGeometry(svg,note,state,mode,extras){
  const project=(x,y,z=0)=>area?[x,-y]:[.8660254*(x+y),.43*(x-y)-z];
  const ext=foot.flatMap(([x,y])=>[project(x,y,0),project(cone?0:x,cone?0:y,height)]);
  const minX=Math.min(...ext.map(p=>p[0])),maxX=Math.max(...ext.map(p=>p[0])),minY=Math.min(...ext.map(p=>p[1])),maxY=Math.max(...ext.map(p=>p[1]));
- const s=Math.min(280/Math.max(maxX-minX,1e-12),178/Math.max(maxY-minY,1e-12));
- const point=(x,y,z=0)=>{const p=project(x,y,z);return [210+(p[0]-(minX+maxX)/2)*s,149+(p[1]-(minY+maxY)/2)*s]};
+ const s=Math.min(246/Math.max(maxX-minX,1e-12),162/Math.max(maxY-minY,1e-12));
+ const point=(x,y,z=0)=>{const p=project(x,y,z);return [210+(p[0]-(minX+maxX)/2)*s,138+(p[1]-(minY+maxY)/2)*s]};
  const make=(tag,attrs={},parent=svg,txt)=>{const el=document.createElementNS(NS,tag);for(const [k,val] of Object.entries(attrs))el.setAttribute(k,String(val));if(txt!==undefined)el.textContent=txt;parent.append(el);return el};
  const pts=p=>p.map(q=>q.map(n=>n.toFixed(3)).join(",")).join(" ");
  const path=p=>p.length?"M"+pts(p).replaceAll(" "," L")+" Z":"";
@@ -38,7 +39,6 @@ export function drawGeometry(svg,note,state,mode,extras){
  gradient("k01-front",[[0,"var(--model-face)"],[1,"var(--model-face-dark)"]],0,0,0,1);
  gradient("k01-end",[[0,"var(--model-top-dark)"],[1,"var(--model-face-dark)"]],0,0,1,1);
  const shadow=make("radialGradient",{id:"k01-shadow"},defs);make("stop",{offset:0,"stop-color":"var(--model-shadow)","stop-opacity":.17},shadow);make("stop",{offset:1,"stop-color":"var(--model-shadow)","stop-opacity":0},shadow);
- const marker=make("marker",{id:"k01-arrow",viewBox:"0 0 8 8",refX:4,refY:4,markerWidth:6,markerHeight:6,orient:"auto-start-reverse"},defs);make("path",{d:"M0 0 L8 4 L0 8 Z",fill:"var(--model-dim)"},marker);
  const bg=make("g",{"aria-hidden":"true"});
  const gridClip=make("clipPath",{id:"k01-grid"},defs);make("rect",{x:12,y:14,width:396,height:262,rx:10},gridClip);
  const grid=make("g",{"clip-path":"url(#k01-grid)",stroke:"var(--model-grid)","stroke-width":.6,opacity:.43},bg);
@@ -94,37 +94,37 @@ export function drawGeometry(svg,note,state,mode,extras){
    }
   }
  }
- // Dimension lines are offset from the solid rather than drawing over it.
- const dim=(p,q,offset,caption,prefer)=>{const a=point(...p),b=point(...q),dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);if(length<.00001)return;
-  let nx=-dy/length,ny=dx/length;
-  if(prefer&&nx*prefer[0]+ny*prefer[1]<0){nx=-nx;ny=-ny}
-  const A=[a[0]+nx*offset,a[1]+ny*offset],B=[b[0]+nx*offset,b[1]+ny*offset];
-  const stroke={stroke:"var(--model-dim)","stroke-width":.75};
-  line(a,[A[0]+nx*5,A[1]+ny*5],{...stroke,opacity:.6});line(b,[B[0]+nx*5,B[1]+ny*5],{...stroke,opacity:.6});
-  if(length>=13)line(A,B,{...stroke,"marker-start":"url(#k01-arrow)","marker-end":"url(#k01-arrow)"});
-  else {line([A[0]-dx/length*9,A[1]-dy/length*9],A,{...stroke,"marker-end":"url(#k01-arrow)"});line([B[0]+dx/length*9,B[1]+dy/length*9],B,{...stroke,"marker-end":"url(#k01-arrow)"})}
-  let tx=(A[0]+B[0])/2+nx*12,ty=(A[1]+B[1])/2+ny*12+4;
-  tx=Math.max(47,Math.min(373,tx));ty=Math.max(12,Math.min(286,ty));text(tx,ty,caption);
- };
- const cap=(k,i)=>preview.label(k);
+ // Technical dimensions: use the actual measured reference points, not fixed offsets.
+ const silhouette=foot.flatMap(([x,y])=>[point(x,y,0),point(cone?0:x,cone?0:y,height)]);
+ const occupied=[];
+ const dim=(p,q,gap,caption,prefer)=>renderDimension(point(...p),point(...q),silhouette,{gap,caption,prefer,occupied},(a,b,attrs)=>line(a,b,attrs),text);
+ const cap=k=>preview.label(k);
  if(shape==="cuboid"||shape==="cube"){
   const a=v[0],b=shape==="cube"?a:v[1];
-  dim([0,0,0],[a,0,0],18,cap("a",0),[0,1]);
-  if(shape==="cuboid"){dim([a,0,0],[a,b,0],18,cap("b",1),[0,1]);dim([a,b,0],[a,b,height],13,cap("h",2),[1,0])}
+  dim([0,0,0],[a,0,0],14,cap("a"),[0,1]);
+  if(shape==="cuboid"){
+   dim([a,0,0],[a,b,0],14,cap("b"),[0,1]);
+   dim([a,b,0],[a,b,height],16,cap("h"),[1,0]);
+  }
  }else if(shape==="cylinder"||shape==="cone"){
-  dim([-v[0]/2,0,0],[v[0]/2,0,0],24,cap("d",0),[0,1]);
-  dim([0,v[0]/2,0],[0,v[0]/2,height],25,cap("h",1),[1,0]);
+  // A true diameter in the horizontal direction of the projected circular base.
+  const k=v[0]/(2*Math.SQRT2);
+  dim([-k,-k,0],[k,k,0],14,cap("d"),[0,1]);
+  // Cylinder: tangent on the right. Cone: apex and the plane of the base through its centre.
+  if(cone)dim([0,0,0],[0,0,height],16,cap("h"),[1,0]);
+  else dim([k,k,0],[k,k,height],16,cap("h"),[1,0]);
  }else if(shape==="rectangle"||shape==="square"){
-  dim([0,0],[v[0],0],18,cap("a",0),[0,1]);if(shape==="rectangle")dim([v[0],0],[v[0],v[1]],18,cap("b",1),[1,0]);
+  dim([0,0],[v[0],0],14,cap("a"),[0,1]);
+  if(shape==="rectangle")dim([v[0],0],[v[0],v[1]],14,cap("b"),[1,0]);
  }else if(shape==="triangle"||shape==="trapezoid"){
-  dim([0,0],[v[0],0],18,cap("a",0),[0,1]);
+  dim([0,0],[v[0],0],14,cap("a"),[0,1]);
   const topY=shape==="triangle"?v[1]:v[2];
-  const edge=Math.max(...foot.map(p=>p[0]));
-  dim([edge,0],[edge,topY],20,cap("h",shape==="triangle"?1:2),[1,0]);
-  if(shape==="trapezoid")dim([(v[0]-v[1])/2,topY],[(v[0]+v[1])/2,topY],18,cap("b",1),[0,-1]);
- }else {
-  dim([-v[0]/2,0],[v[0]/2,0],v[0]*s/2+18,cap(shape==="ring"?"D":"d",0),[0,1]);
-  if(shape==="ring")dim([-v[1]/2,0],[v[1]/2,0],0,cap("d",1),[0,-1]);
+  const anchor=shape==="triangle"?v[0]/2:(v[0]+v[1])/2;
+  dim([anchor,0],[anchor,topY],16,cap("h"),[1,0]);
+  if(shape==="trapezoid")dim([(v[0]-v[1])/2,topY],[(v[0]+v[1])/2,topY],14,cap("b"),[0,-1]);
+ }else{
+  dim([-v[0]/2,0],[v[0]/2,0],14,cap(shape==="ring"?"D":"d"),[0,1]);
+  if(shape==="ring")dim([-v[1]/2,0],[v[1]/2,0],14,cap("d"),[0,-1]);
  }
  const keys=shape==="ring"?["D","d"]:shape==="trapezoid"?["a","b","h"]:shape==="triangle"?["a","h"]:shape==="cuboid"?["a","b","h"]:shape==="cylinder"||shape==="cone"?["d","h"]:shape==="circle"?["d"]:shape==="cube"||shape==="square"?["a"]:["a","b"];
  text(210,308,keys.map((k,i)=>cap(k,i)).join(" · "),{"font-size":10,"font-weight":500});

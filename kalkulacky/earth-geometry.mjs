@@ -1,5 +1,6 @@
 import {measure,format,SHAPES} from "./core.mjs?v=0.0.010tst";
 import {createPreview} from "./geometry-preview.mjs?v=0.0.012tst";
+import {renderDimension} from "./dimension-layout.mjs?v=0.0.013tst";
 export function earthModel(shape,v){
  const [a,b,c,d,e]=v;
  let length=a,front,back,section,sectionType="Příčný řez",fill=false;
@@ -39,10 +40,10 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
  make(pattern,"path",{d:"M1 4 l3 -1 M8 8 l2 -1",stroke:"var(--earth-edge)","stroke-width":.55,opacity:.35});
  const pad=Math.max(m.width*.18,.035),extraDepth=Math.max(m.depth*.13,.025);
  const l=m.length,w=m.width/2,depth=m.depth,projection=(x,y,z)=>[.82*(x+y),.36*(x-y)-z];
- const ext=[...m.F,...m.N,[0,-w-pad,0],[0,w+pad,0],[l,-w-pad,0],[l,w+pad,0],[l,-w-pad,-depth-extraDepth],[l,w+pad,-depth-extraDepth]];
+ const ext=[...m.F,...m.N,[0,-w-pad,0],[0,w+pad,0],[l,-w-pad,0],[l,w+pad,0],[0,-w-pad,m.fill?-extraDepth:-depth-extraDepth],[0,w+pad,m.fill?-extraDepth:-depth-extraDepth],[l,-w-pad,m.fill?-extraDepth:-depth-extraDepth],[l,w+pad,m.fill?-extraDepth:-depth-extraDepth]];
  const ps=ext.map(p=>projection(...p)),x0=Math.min(...ps.map(p=>p[0])),x1=Math.max(...ps.map(p=>p[0])),y0=Math.min(...ps.map(p=>p[1])),y1=Math.max(...ps.map(p=>p[1]));
- const s=Math.min(292/Math.max(x1-x0,1e-12),178/Math.max(y1-y0,1e-12));
- const P=p=>{const [x,y]=projection(...p);return [210+(x-(x0+x1)/2)*s,139+(y-(y0+y1)/2)*s]};
+ const s=Math.min(242/Math.max(x1-x0,1e-12),160/Math.max(y1-y0,1e-12));
+ const P=p=>{const [x,y]=projection(...p);return [210+(x-(x0+x1)/2)*s,138+(y-(y0+y1)/2)*s]};
  const grid=make(svg,"g",{opacity:.45});
  for(let i=-6;i<=6;i++){const y=152+i*24;line(grid,[15,y-70],[405,y+70],{stroke:"var(--model-grid)","stroke-width":.55});line(grid,[15,y+70],[405,y-70],{stroke:"var(--model-grid)","stroke-width":.55})}
  const scene=make(svg,"g",{"data-earth-shape":shape});
@@ -64,30 +65,30 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
   face([[0,-w-pad,-depth-extraDepth],[l,-w-pad,-depth-extraDepth],[l,-w-pad,0],[0,-w-pad,0]],"url(#earth-side)",{"fill-opacity":.52});
   face([[0,-w,0],[l,-w,0],[l,w,0],[0,w,0]],"var(--model-ghost)",{"fill-opacity":.06,stroke:"var(--primary)","stroke-dasharray":"5 4"});
  }
- const dim=(parent,A,B,caption,offset,preferred)=>{
-  const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy);if(len<.01)return;
-  let nx=-dy/len,ny=dx/len;if(preferred&&nx*preferred[0]+ny*preferred[1]<0){nx=-nx;ny=-ny}
-  const a=[A[0]+nx*offset,A[1]+ny*offset],b=[B[0]+nx*offset,B[1]+ny*offset];
-  line(parent,A,a,{opacity:.65});line(parent,B,b,{opacity:.65});line(parent,a,b);
-  for(const q of [a,b])line(parent,[q[0]-3*nx-2*dx/len,q[1]-3*ny-2*dy/len],[q[0]+3*nx+2*dx/len,q[1]+3*ny+2*dy/len]);
-  label(parent,Math.max(45,Math.min(375,(a[0]+b[0])/2+nx*11)),Math.max(12,(a[1]+b[1])/2+ny*11+3),caption);
- };
+ const occupied=[],silhouette=ext.map(P);
+ const iso=(a,b,k,gap,prefer)=>renderDimension(P(a),P(b),silhouette,{caption:cap(k),gap,prefer,occupied},(a,b,attrs)=>line(svg,a,b,attrs),(x,y,t,attrs)=>label(svg,x,y,t,attrs));
  const longKey=shape==="pit"?"A":"l",widthKey=fields.includes("B")?"B":"b";
- dim(svg,P([0,-w-pad,0]),P([l,-w-pad,0]),cap(longKey),15,[0,1]);
- dim(svg,P([l,-w,0]),P([l,w,0]),cap(widthKey),16,[0,1]);
- if(shape==="pit")dim(svg,P(m.F[1]),P(m.N[1]),cap("a"),11,[0,1]);
- if(shape!=="steppedTrench"&&shape!=="variableTrench")dim(svg,P([0,w+pad,0]),P([0,w+pad,m.fill?depth:-depth]),cap("h"),12,[-1,0]);
+ // Reference the opening/base edges themselves, not the illustrative terrain shoulder.
+ if(shape==="pit")iso(m.F[1],m.N[1],"a",12,[0,1]);
+ iso(m.F[0],m.N[0],longKey,shape==="pit"?30:14,[0,1]);
+ iso(m.N[0],m.N.at(-1),widthKey,14,[0,1]);
+ // Vertical height/depth is on the opposite end from the width dimension.
+ if(shape==="embankment")iso([0,-v[1]/2,0],m.F[1],"h",14,[-1,0]);
+ else if(shape!=="steppedTrench"&&shape!=="variableTrench"){
+  const bottom=m.F[1];iso([bottom[0],bottom[1],0],bottom,"h",14,[-1,0]);
+ }
  label(svg,210,310,SHAPES[shape].label,{"font-size":12});
  label(svg,210,328,r?"Hrubý objem jednoho kusu: "+format(r.single)+" m³":"Hrubý objem: —",{"font-size":10,"font-weight":500});
  svg.setAttribute("aria-label",SHAPES[shape].label+"; "+fields.map(cap).join(", "));
  const sec=m.section,xx=sec.map(p=>p[0]),zz=sec.map(p=>p[1]),minX=Math.min(...xx),maxX=Math.max(...xx),minZ=Math.min(...zz),maxZ=Math.max(...zz);
- const secScale=Math.min(234/Math.max(maxX-minX,1e-12),82/Math.max(maxZ-minZ,1e-12));
+ const secScale=Math.min(214/Math.max(maxX-minX,1e-12),74/Math.max(maxZ-minZ,1e-12));
  const Q=([x,z])=>[210+(x-(minX+maxX)/2)*secScale,104-(z-(minZ+maxZ)/2)*secScale];
  const q=sec.map(Q),left=Math.min(...q.map(p=>p[0])),right=Math.max(...q.map(p=>p[0])),top=Q([0,0])[1],bottom=Math.max(...q.map(p=>p[1]))+20;
  if(m.fill){poly(sectionSvg,[[30,top],[390,top],[390,top+14],[30,top+14]],"var(--earth-terrain)",{stroke:"none"});poly(sectionSvg,q,"var(--earth-soil)")}
  else {poly(sectionSvg,[[30,top],...q,[390,top],[390,bottom],[30,bottom]],"var(--earth-soil)");line(sectionSvg,[30,top],[left,top],{stroke:"var(--earth-terrain)","stroke-width":3});line(sectionSvg,[right,top],[390,top],{stroke:"var(--earth-terrain)","stroke-width":3})}
  line(sectionSvg,[left,top],[right,top],{stroke:"var(--primary)","stroke-dasharray":"4 3"});
- const d=(a,b,k,off,pref)=>dim(sectionSvg,Q(a),Q(b),cap(k),off,pref);
+ const sectionOccupied=[];
+ const d=(a,b,k,off,pref)=>renderDimension(Q(a),Q(b),q,{caption:cap(k),gap:off,prefer:pref,occupied:sectionOccupied,frame:[0,0,420,205]},(a,b,attrs)=>line(sectionSvg,a,b,attrs),(x,y,t,attrs)=>label(sectionSvg,x,y,t,attrs));
  if(shape==="variableTrench"){d([0,0],[l,0],"l",14,[0,-1]);d([0,0],[0,-v[2]],"h",16,[-1,0]);d([l,0],[l,-v[3]],"H",17,[1,0])}
  else if(shape==="embankment"){d([-v[2]/2,0],[v[2]/2,0],"B",15,[0,1]);d([-v[1]/2,v[3]],[v[1]/2,v[3]],"b",13,[0,-1]);d([w,0],[w,v[3]],"h",18,[1,0])}
  else {
