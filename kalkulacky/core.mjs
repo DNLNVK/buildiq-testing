@@ -47,11 +47,12 @@ export function measure(row,mode,{allowZero=false}={}){
  const count=decimal(row.count,{integer:true});
  return {single,count,total:single===0?0:positive(single*count),formula:s.formula,values};
 }
-export function calculate(main, deductions, mode, reserve="0"){
- const gross=measure(main,mode);
+export function calculate(main, deductions, mode, reserve="0", additions=[]){
+ const primary=measure(main,mode), added=additions.map(row=>measure(row,mode));
+ const gross={...primary,total:positive(primary.total+added.reduce((s,r)=>s+r.total,0))};
  const rows=deductions.map(row=>measure(row,mode,{allowZero:true}));
  const deducted=rows.reduce((sum,row)=>sum+row.total,0);
  if(!Number.isFinite(deducted)||deducted>gross.total)throw new RangeError("Součet odečtů nesmí překročit hrubou hodnotu.");
  const net=gross.total-deducted;
- return {gross,rows,deducted,net,total:withReserve(net,decimal(reserve,{allowZero:true}))};
+ return {gross,primary,added,rows,deducted,net,total:withReserve(net,decimal(reserve,{allowZero:true}))};
 }

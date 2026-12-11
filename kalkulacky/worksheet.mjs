@@ -20,5 +20,5 @@ export function captureSVG(svg,prefix){
  return new XMLSerializer().serializeToString(clone);
 }
 export function describeInputs(state,shapes){
- return [state.main,...state.deductions].map((r,i)=>({label:(i?"Odečet "+i+(r.name?" – "+r.name:""):"Hlavní tvar")+" · "+shapes[r.shape].label,values:shapes[r.shape].fields.map(k=>k+" = "+r.values[k].raw+" "+r.values[k].unit).join("; ")+"; počet: "+r.count}));
+ return [state.main,...(state.additions??[]),...state.deductions].map((r,i)=>({label:(i?(i<=(state.additions??[]).length?"Přičtený tvar "+i:"Odečet "+(i-(state.additions??[]).length))+(r.name?" – "+r.name:""):"Hlavní tvar")+" · "+shapes[r.shape].label,values:shapes[r.shape].fields.map(k=>k+" = "+r.values[k].raw+" "+r.values[k].unit).join("; ")+"; počet: "+r.count}));
 }
