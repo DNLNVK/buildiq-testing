@@ -25,17 +25,25 @@ export const SHAPES=Object.freeze({
  cylinder:{label:"Válec",mode:"volume",fields:["d","h"],formula:"π × d² × h / 4",calc:([d,h])=>Math.PI*d*d*h/4},
  cone:{label:"Kužel",mode:"volume",fields:["d","h"],formula:"π × d² × h / 12",calc:([d,h])=>Math.PI*d*d*h/12}
 });
-export function measure(row,mode){
+export function measure(row,mode,{allowZero=false}={}){
  const s=Object.hasOwn(SHAPES,row.shape)?SHAPES[row.shape]:null;
  if(!s||s.mode!==mode)throw new RangeError("Neplatný tvar.");
- const values=s.fields.map(k=>metres(row.values[k].raw,row.values[k].unit));
- const single=positive(s.calc(values));
+ const values=s.fields.map(k=>{
+  const {raw,unit}=row.values[k];
+  if(allowZero&&decimal(raw,{allowZero:true})===0){
+   if(!Object.hasOwn(LENGTH_UNITS,unit))throw new RangeError("Neznámá jednotka.");
+   return 0;
+  }
+  return metres(raw,unit);
+ });
+ const value=s.calc(values);
+ const single=allowZero&&value===0&&values.includes(0)?0:positive(value);
  const count=decimal(row.count,{integer:true});
- return {single,count,total:positive(single*count),formula:s.formula,values};
+ return {single,count,total:single===0?0:positive(single*count),formula:s.formula,values};
 }
 export function calculate(main, deductions, mode, reserve="0"){
  const gross=measure(main,mode);
- const rows=deductions.map(row=>measure(row,mode));
+ const rows=deductions.map(row=>measure(row,mode,{allowZero:true}));
  const deducted=rows.reduce((sum,row)=>sum+row.total,0);
  if(!Number.isFinite(deducted)||deducted>gross.total)throw new RangeError("Součet odečtů nesmí překročit hrubou hodnotu.");
  const net=gross.total-deducted;
