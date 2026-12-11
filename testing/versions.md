@@ -24,3 +24,5 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 | `0.0.016tst` | 11. 12. 2026 | K01: ikona bagru, UI-GEO-03 – poměrové výseče kruhových tvarů a výkopů; ostatní tvary včetně násypu odečítají po osách. Issue #7. |
 
 | `0.0.017tst` | 11. 12. 2026 | K01.4: samostatné výpočtové jádro devíti betonových konstrukcí, volitelné bedněné plochy, samostatné odečty a rezerva. UI zatím nepřipojeno. Issue #8. |
+
+| `0.0.018tst` | 11. 12. 2026 | K01.4: kvádr/krychle a obdélník/čtverec sjednoceny v UI včetně odečtů, volitelné povrchy těles a PDF. Issue #9. |

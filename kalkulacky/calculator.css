@@ -52,3 +52,5 @@
 .dark .calc .modes .mode-icon{filter:brightness(1.22)}
 @media(max-width:540px){.calc .modes{gap:4px;flex-wrap:wrap}.calc .modes button{font-size:clamp(12px,3.55vw,14px);padding:8px 6px;gap:5px}.calc .modes button .mode-icon{width:20px;height:20px;flex-basis:20px}}
 @media(prefers-reduced-motion:reduce){.calc .modes button,.calc .modes button .mode-icon{transition:none}}
+
+.calc .shape-toggle{display:flex;align-items:center;gap:8px;min-height:44px}.calc .shape-toggle input[type=checkbox]{width:20px;min-height:20px;height:20px;accent-color:var(--primary);flex:none}.calc #surfaceResult{font-weight:700;color:var(--primary)}

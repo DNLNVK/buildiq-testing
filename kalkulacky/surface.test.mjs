@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import {surfaceQuantity,surfaceFaces} from "./surface.mjs";
+const v=(raw,unit="m")=>({raw,unit});const row={shape:"cuboid",count:"2",values:{a:v("20"),b:v("600","mm"),h:v("800","mm")}};
+test("select faces independently of volume",()=>{const x=surfaceQuantity(row,["a1","a2"],"1");assert.equal(x.gross,64);assert.equal(x.total,63);assert.equal(x.rows[0].total,32)});
+test("cube and curved shapes",()=>{assert.equal(surfaceQuantity({shape:"cube",count:"1",values:{a:v("2")}},surfaceFaces("cube")).total,24);const round={shape:"cylinder",count:"1",values:{d:v("2"),h:v("3")}};assert.ok(Math.abs(surfaceQuantity(round,["side"]).total-6*Math.PI)<1e-12);assert.ok(Math.abs(surfaceQuantity({...round,shape:"cone"},["side"]).total-Math.PI*Math.sqrt(10))<1e-12)});
+test("invalid selections",()=>{assert.throws(()=>surfaceQuantity(row,["a1","a1"]));assert.throws(()=>surfaceQuantity(row,[],"1"));assert.throws(()=>surfaceQuantity(row,["bad"]));assert.equal(surfaceQuantity(row,[]).total,0)});
