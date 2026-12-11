@@ -42,3 +42,4 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 | `0.0.026tst` | 11. 12. 2026 | K01: UI-INT-02 – jeden editor, výměnný náhled bez duplicit, zelený rám hlavního tvaru, kompaktní přidávání tvarů a odečtů. Issue #20. |
 
 | `0.0.027tst` | 11. 12. 2026 | K01: volitelné dílčí rezervy kladných tvarů, globální rezerva z čisté hodnoty včetně dílčích rezerv, UI/copy/PDF. Issue #21. |
+| `0.0.028tst` | 11. 12. 2026 | K01: klikací textový přehled, názvy Přípočet/Odečet, neutrální select, jednotné jezdce rezerv; zachování dílčích rezerv a PDF. Issue #22. |

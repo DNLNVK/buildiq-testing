@@ -82,3 +82,18 @@
  .biq-portal .portal-search button:not(:disabled):is(:hover,:focus-visible){background-color:var(--iq);color:var(--ink);filter:none}
 }
 @media(prefers-reduced-motion:reduce){:is(.biq-portal,.biq-academy,.biq-law) details>summary::before,:is(.biq-portal,.biq-academy,.biq-law) button[aria-expanded]::before{transition:none}}
+
+/* UI-INT-03: native choices remain neutral; green is reserved for the control outline. */
+@media screen{
+ :is(.biq-portal,.biq-academy,.biq-law) select:not(:disabled):not([aria-disabled=true]):is(:hover,:focus-visible){color:var(--ink);background-color:var(--surface);border-color:var(--primary)}
+ :is(.biq-portal,.biq-academy,.biq-law) select option,:is(.biq-portal,.biq-academy,.biq-law) select optgroup{background-color:var(--surface);color:var(--ink)}
+ :is(.biq-portal,.biq-academy,.biq-law) input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;min-height:44px;padding:0 2px;background:transparent;border:0;border-radius:5px;cursor:pointer;accent-color:var(--primary)}
+ :is(.biq-portal,.biq-academy,.biq-law) input[type=range]::-webkit-slider-runnable-track{height:5px;background:var(--border);border-radius:8px}
+ :is(.biq-portal,.biq-academy,.biq-law) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2.5px solid var(--primary);margin-top:-8.5px;box-shadow:0 1px 3px #0002}
+ :is(.biq-portal,.biq-academy,.biq-law) input[type=range]::-moz-range-track{height:5px;background:var(--border);border-radius:8px}
+ :is(.biq-portal,.biq-academy,.biq-law) input[type=range]::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:#fff;border:2.5px solid var(--primary);box-shadow:0 1px 3px #0002}
+ :is(.biq-portal,.biq-academy,.biq-law) input[type=range]:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+ :is(.biq-portal,.biq-academy,.biq-law) input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--pale)}
+ :is(.biq-portal,.biq-academy,.biq-law) input[type=range]:hover::-moz-range-thumb{box-shadow:0 0 0 4px var(--pale)}
+ :is(.biq-portal,.biq-academy,.biq-law) input[type=range]:disabled{cursor:default;opacity:.5}
+}
