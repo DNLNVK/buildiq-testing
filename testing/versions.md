@@ -15,3 +15,5 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 
 | `0.0.009tst` | 11. 12. 2026 | Sloučení vizuálu geometrie s výpočty zemních prací; obnovení regresní ochrany. |
 | `0.0.010tst` | 11. 12. 2026 | Zemní práce: šest dynamických axonometrických modelů, technický řez, kóty, barevná paleta zeminy; společný registr vývoje. Výpočetní jádro nezměněno. Issue #1. |
+
+| `0.0.011tst` | 11. 12. 2026 | K01.5: dočasná relace, reset při opuštění, výpočtový list a tisk PDF se SVG. Issue #2. |
