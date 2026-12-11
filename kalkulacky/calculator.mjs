@@ -1,4 +1,4 @@
-import {locateShape,otherShapeCards,shapeCards,shapeDisplayName,nextShapeName} from "./shape-selection.mjs?v=0.0.028tst";
+import {locateShape,otherShapeCards,shapeCards,shapeDisplayName,nextShapeName,shapeItemTotal} from "./shape-selection.mjs?v=0.0.028tst";
 import {baseShape,shapeOptions,regularShape} from "./shape-options.mjs?v=0.0.020tst";
 import {createWorksheet} from "./worksheet.mjs?v=0.0.024tst";
 import {buildSignatureSnapshot,renderSignature} from "./print-signature.mjs?v=0.0.027tst";
@@ -62,7 +62,7 @@ function render(){
  $("reserve").value=state.reserve;update()
 }
 function shapeAmount(kind,row){
- try{return (kind==="deductions"?"− ":kind==="additions"?"+ ":"")+format(measure(row,mode,{allowZero:kind==="deductions"}).total)+" "+(mode==="area"?"m²":"m³")}catch{return "—"}
+ try{return (kind==="deductions"?"− ":kind==="additions"?"+ ":"")+format(shapeItemTotal(kind,row,mode))+" "+(mode==="area"?"m²":"m³")}catch{return "—"}
 }
 function renderShapeList(){
  const host=$("shapeList"),previous=document.activeElement,focused=host.contains?.(previous)?previous?.dataset?.shapeKey:null;

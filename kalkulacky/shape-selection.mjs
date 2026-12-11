@@ -1,3 +1,4 @@
+import {measure,calculate} from "./core.mjs?v=0.0.027tst";
 // Selection is UI-only; never mutates the calculation or reorders its rows.
 export function locateShape(state,selected){
  if(selected===state.main)return {kind:"main",index:null,row:state.main};
@@ -23,4 +24,9 @@ export function nextShapeName(kind,rows){
  const used=new Set(rows.flatMap(r=>[r.defaultName,r.name]));
  let i=1;while(used.has(prefix+i))i++;
  return prefix+i;
+}
+
+// Same calculation as the final result, but without global reserve. Deduction rows have no local reserve.
+export function shapeItemTotal(kind,row,mode){
+ return kind==="deductions"?measure(row,mode,{allowZero:true}).total:calculate(row,[],mode,"0",[]).total;
 }

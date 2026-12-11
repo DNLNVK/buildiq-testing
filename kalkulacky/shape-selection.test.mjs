@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {locateShape,shapeCards,otherShapeCards,shapeDisplayName,nextShapeName} from "./shape-selection.mjs";
+import {locateShape,shapeCards,otherShapeCards,shapeDisplayName,nextShapeName,shapeItemTotal} from "./shape-selection.mjs";
 const state={main:{name:"main"},additions:[{name:"A"},{name:"B"}],deductions:[{name:"D"}]};
 test("cards contain all rows in stable calculation order",()=>{assert.deepEqual(shapeCards(state).map(x=>x.row.name),["main","A","B","D"])});
 test("selection follows identity when earlier rows are removed",()=>{const s={...state,additions:[...state.additions]};const row=s.additions[1];s.additions.shift();assert.equal(locateShape(s,row).index,0);assert.equal(locateShape(s,row).row,row)});
@@ -20,4 +20,14 @@ test("short default names and custom labels",()=>{
 test("default labels stay unique among existing rows",()=>{
  assert.equal(nextShapeName("additions",[{name:"Deska",defaultName:"Přípočet 1"},{name:"Přípočet 2"}]),"Přípočet 3");
  assert.equal(nextShapeName("deductions",[{name:"Odečet 1"}]),"Odečet 2");
+});
+
+test("shape list includes local reserve, count and excludes global reserve",()=>{
+ const row={shape:"cuboid",count:"2",values:{a:{raw:"2",unit:"m"},b:{raw:"3",unit:"m"},h:{raw:"4",unit:"m"}},localReserveEnabled:true,localReserve:"10"};
+ assert.ok(Math.abs(shapeItemTotal("additions",row,"volume")-52.8)<1e-10);
+ assert.ok(Math.abs(shapeItemTotal("main",row,"volume")-52.8)<1e-10);
+ assert.equal(shapeItemTotal("deductions",row,"volume"),48);
+ assert.equal(shapeItemTotal("additions",{...row,localReserveEnabled:false},"volume"),48);
+ assert.equal(shapeItemTotal("deductions",{...row,values:{...row.values,h:{raw:"0",unit:"m"}}},"volume"),0);
+ assert.throws(()=>shapeItemTotal("additions",{...row,localReserve:"x"},"volume"));
 });
