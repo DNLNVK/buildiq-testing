@@ -1,6 +1,6 @@
-import {measure,format,formatDimension,SHAPES} from "./core.mjs?v=0.0.023tst";
+import {measure,format,formatDimension,SHAPES} from "./core.mjs?v=0.0.024tst";
 import {aggregateCuts,usesProportionalCut,deductionFraction,remainingArc} from "./cut-layout.mjs?v=0.0.016tst";
-import {createPreview} from "./geometry-preview.mjs?v=0.0.023tst";
+import {createPreview} from "./geometry-preview.mjs?v=0.0.024tst";
 import {renderDimension} from "./dimension-layout.mjs?v=0.0.022tst";
 export function drawGeometry(svg,note,state,mode,extras){
  const NS="http://www.w3.org/2000/svg";
@@ -160,5 +160,5 @@ export function drawGeometry(svg,note,state,mode,extras){
    add("span",f(plan.original[k])+" − "+f(plan.sum[k])+" = "+f(plan.remaining[k])+" m",row);
   }}
  }
- note.textContent=preview.notice+(invalid?"Některé odečty nejsou úplné. ":"")+(preview.complete&&sum>r.total?"Součet odečtů překračuje hlavní hodnotu. ":"")+(rows.length?"Matematický součet odečtů: "+f(sum)+" "+unit+". ":"")+(!proportional&&preview.complete&&plan.clamped.length?"V náhledu dosažena nula v ose "+plan.clamped.join(", ")+". ":"")+(!proportional&&plan.unmatched.length?"Rozměry bez odpovídající osy ("+plan.unmatched.join(", ")+") nemění náhled, ale započítávají se do výpočtu. ":"")+(proportional?"Průhledná výseč odpovídá poměru odečtené "+(area?"plochy":"kubatury")+" k hrubé hodnotě; neznázorňuje skutečnou polohu odečtů.":"Náhled je schematický, nikoli výpočet čisté geometrie.");
+ note.textContent=preview.notice+(invalid?"Některé odečty nejsou úplné. ":"")+(preview.complete&&sum>r.total?"Součet odečtů překračuje hlavní hodnotu. ":"")+(rows.length?"Matematický součet odečtů: "+format(sum)+" "+unit+". ":"")+(!proportional&&preview.complete&&plan.clamped.length?"V náhledu dosažena nula v ose "+plan.clamped.join(", ")+". ":"")+(!proportional&&plan.unmatched.length?"Rozměry bez odpovídající osy ("+plan.unmatched.join(", ")+") nemění náhled, ale započítávají se do výpočtu. ":"")+(proportional?"Průhledná výseč odpovídá poměru odečtené "+(area?"plochy":"kubatury")+" k hrubé hodnotě; neznázorňuje skutečnou polohu odečtů.":"Náhled je schematický, nikoli výpočet čisté geometrie.");
 }

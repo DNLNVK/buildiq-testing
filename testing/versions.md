@@ -35,3 +35,5 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 | `0.0.022tst` | 11. 12. 2026 | K01: schválený PDF koncept B / BuildIQ Signature, samostatné proporcionální náhledy a číselné kóty, skutečný souhrn, světlý tisk, pravidlo druhého pokusu po prodlevě. Issue #14. |
 
 | `0.0.023tst` | 11. 12. 2026 | K01: jednotné zobrazení výsledků na dvě desetinná místa v UI a Signature PDF, vstupy a aritmetika zachovány. Issue #15. |
+
+| `0.0.024tst` | 11. 12. 2026 | K01.6: matematická a numerická kontrola, oprava tolerance úplného odečtu, audit. Issue #16. |

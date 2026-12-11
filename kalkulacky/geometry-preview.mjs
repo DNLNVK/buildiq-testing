@@ -1,4 +1,4 @@
-import {SHAPES,metres,measure,formatDimension,decimal} from "./core.mjs?v=0.0.023tst";
+import {SHAPES,metres,measure,formatDimension,decimal} from "./core.mjs?v=0.0.024tst";
 
 // UI-GEO-01: numerical defaults are for drawing only, never for calculate().
 export const PREVIEW_DEFAULTS=Object.freeze({

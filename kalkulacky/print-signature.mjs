@@ -1,7 +1,7 @@
-import {format,formatDimension,SHAPES,calculate} from "./core.mjs?v=0.0.023tst";
-import {captureSVG,describeInputs,groupPrintShapes} from "./worksheet.mjs?v=0.0.023tst";
-import {drawGeometry} from "./geometry.mjs?v=0.0.023tst";
-import {drawEarth} from "./earth-geometry.mjs?v=0.0.023tst";
+import {format,formatDimension,SHAPES,calculate} from "./core.mjs?v=0.0.024tst";
+import {captureSVG,describeInputs,groupPrintShapes} from "./worksheet.mjs?v=0.0.024tst";
+import {drawGeometry} from "./geometry.mjs?v=0.0.024tst";
+import {drawEarth} from "./earth-geometry.mjs?v=0.0.024tst";
 
 export const PRINT_PALETTE=Object.freeze({
  "--model-face":"#d9dbd6","--model-face-dark":"#a8ada5","--model-top-light":"#f5f6f2","--model-top-dark":"#d0d5cd","--model-edge":"#596159","--model-grid":"#e6e9e3","--model-ghost":"#a5bd87","--model-shadow":"#c5cbc3","--model-dim":"#252925","--surface":"#ffffff","--primary":"#426617","--quiet":"#5e665d","--iq":"#83b833","--earth-soil":"#d8c6ae","--earth-dark":"#ae977b","--earth-light":"#eee5d7","--earth-terrain":"#b3bd9e","--earth-edge":"#80705e"
