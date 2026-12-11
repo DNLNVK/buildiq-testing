@@ -30,3 +30,5 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 | `0.0.019tst` | 11. 12. 2026 | K01.4: odstraněny volitelné povrchy z UI a exportu; sjednocené tvary a výpočetní moduly zachovány. Issue #10. |
 
 | `0.0.020tst` | 11. 12. 2026 | K01.10: sčítání geometrických tvarů, samostatné živé modely, výpočtový postup a PDF. Issue #12. |
+
+| `0.0.021tst` | 11. 12. 2026 | K01: PDF – vstupy, výpočet a náhled každého tvaru pohromadě; souhrn na konci. Issue #13. |

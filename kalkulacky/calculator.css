@@ -56,3 +56,5 @@
 .calc .shape-toggle{display:flex;align-items:center;gap:8px;min-height:44px}.calc .shape-toggle input[type=checkbox]{width:20px;min-height:20px;height:20px;accent-color:var(--primary);flex:none}
 
 #additionalModels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}#additionalModels:empty{display:none}.additional-model{min-width:0;border-top:1px solid var(--border);padding-top:8px}.additional-model svg{width:100%;height:auto}.additional-model h3{font-size:.9rem;overflow-wrap:anywhere}#additions details{margin:8px 0}#addShape{width:100%;margin-top:8px}
+
+@media print{#printWorksheet .print-shape{break-inside:avoid;page-break-inside:avoid;margin:0 0 5mm;padding:2mm 0 3mm;border-bottom:1px solid #ddd}#printWorksheet .print-shape h3{margin:0 0 2mm}#printWorksheet .print-shape .print-figures{margin-top:2mm;gap:3mm}#printWorksheet .print-shape .print-figures div{width:65mm}#printWorksheet .print-shape svg{max-height:53mm;display:block}}

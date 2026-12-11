@@ -22,3 +22,9 @@ export function captureSVG(svg,prefix){
 export function describeInputs(state,shapes){
  return [state.main,...(state.additions??[]),...state.deductions].map((r,i)=>({label:(i?(i<=(state.additions??[]).length?"Přičtený tvar "+i:"Odečet "+(i-(state.additions??[]).length))+(r.name?" – "+r.name:""):"Hlavní tvar")+" · "+shapes[r.shape].label,values:shapes[r.shape].fields.map(k=>k+" = "+r.values[k].raw+" "+r.values[k].unit).join("; ")+"; počet: "+r.count}));
 }
+
+// Each input and its calculation step share an ordered shape index. Technical sections stay with their parent.
+export function groupPrintShapes(inputs,steps,figureGroups){
+ if(inputs.length>steps.length||inputs.length!==figureGroups.length)throw new RangeError("Nesoulad položek výpočtového listu.");
+ return {shapes:inputs.map((input,i)=>({input,step:steps[i],figures:figureGroups[i].filter(Boolean)})),summary:steps.slice(inputs.length)};
+}
