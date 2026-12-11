@@ -20,11 +20,24 @@ export function earthModel(shape,v){
  if(shape==="pit")faces.push({p:F,kind:"far"},{p:N,kind:"near"});
  return {shape,length,width,depth,front,back,F,N,faces,section,sectionType,fill};
 }
+export function earthDeductionFraction(gross,deducted){
+ if(!Number.isFinite(gross)||gross<=0||!Number.isFinite(deducted)||deducted<=0)return 0;
+ return Math.min(1,deducted/gross);
+}
+// Interpolate each pair of corresponding vertices along the longitudinal axis.
+// For a pit the section widths/depths still correspond to the original sloped envelope.
+export function splitEarthLength(model,fraction){
+ const f=Math.max(0,Math.min(1,fraction)),t=1-f;
+ const cut=model.F.map((p,i)=>p.map((x,k)=>x+(model.N[i][k]-x)*t));
+ return {cut,t,f,station:model.length*t};
+}
 export function drawEarth(svg,sectionSvg,note,extras,state){
  const NS="http://www.w3.org/2000/svg";
  svg.replaceChildren();sectionSvg.replaceChildren();extras.replaceChildren();
  const preview=createPreview(state.main,"earth"),r=preview.actual,shape=state.main.shape,raw=preview.values;
  const unit=Math.max(...raw),v=raw.map(x=>x/unit),m=earthModel(shape,v);
+ let total=0,invalid=false;for(const deduction of state.deductions){try{total+=measure(deduction,"earth",{allowZero:true}).total}catch{invalid=true}}
+ const fraction=earthDeductionFraction(r?.total,total),split=splitEarthLength(m,fraction);
  const make=(parent,tag,attrs={},txt)=>{const e=document.createElementNS(NS,tag);for(const [k,val] of Object.entries(attrs))e.setAttribute(k,String(val));if(txt!==undefined)e.textContent=txt;parent.append(e);return e};
  const points=p=>p.map(q=>q.map(n=>n.toFixed(3)).join(",")).join(" ");
  const poly=(parent,p,fill,attrs={})=>make(parent,"polygon",{points:points(p),fill,stroke:"var(--earth-edge)","stroke-width":.8,"stroke-linejoin":"round",...attrs});
@@ -46,9 +59,10 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
  const P=p=>{const [x,y]=projection(...p);return [210+(x-(x0+x1)/2)*s,138+(y-(y0+y1)/2)*s]};
  const grid=make(svg,"g",{opacity:.45});
  for(let i=-6;i<=6;i++){const y=152+i*24;line(grid,[15,y-70],[405,y+70],{stroke:"var(--model-grid)","stroke-width":.55});line(grid,[15,y+70],[405,y-70],{stroke:"var(--model-grid)","stroke-width":.55})}
- const scene=make(svg,"g",{"data-earth-shape":shape});
- const face=(p,fill,attrs={})=>poly(scene,p.map(P),fill,attrs);
- if(m.fill){
+ const scene=make(svg,"g",{"data-earth-shape":shape,"data-deduction-fraction":fraction});
+ let target=scene;
+ const face=(p,fill,attrs={})=>poly(target,p.map(P),fill,attrs);
+ const renderFull=()=>{ if(m.fill){
   face([[0,-w-pad,0],[l,-w-pad,0],[l,w+pad,0],[0,w+pad,0]],"var(--earth-terrain)",{"fill-opacity":.28,stroke:"none"});
   face([[0,-w-pad,0],[l,-w-pad,0],[l,-w-pad,-extraDepth],[0,-w-pad,-extraDepth]],"var(--earth-dark)");
   face([[l,-w-pad,0],[l,w+pad,0],[l,w+pad,-extraDepth],[l,-w-pad,-extraDepth]],"var(--earth-soil)");
@@ -64,6 +78,70 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
   }else face([[l,-w-pad,-extraDepth],[l,-w-pad,0],[l,w+pad,0],[l,w+pad,-extraDepth]],"var(--earth-soil)",{"fill-opacity":.40});
   face([[0,-w-pad,-depth-extraDepth],[l,-w-pad,-depth-extraDepth],[l,-w-pad,0],[0,-w-pad,0]],"url(#earth-side)",{"fill-opacity":.52});
   face([[0,-w,0],[l,-w,0],[l,w,0],[0,w,0]],"var(--model-ghost)",{"fill-opacity":.06,stroke:"var(--primary)","stroke-dasharray":"5 4"});
+ }
+
+ };
+ if(fraction===0){renderFull()}
+ else{
+  // Clip each longitudinal face in model coordinates, including terrain shoulders.
+  // Interpolation gives the requested percentage of length; not a Boolean volume operation.
+  const at=split.station;
+  const clip=(p,keepLeft)=>{
+   const out=[];
+   for(let i=0;i<p.length;i++){
+    const a=p[i],b=p[(i+1)%p.length],inside=q=>keepLeft?q[0]<=at+1e-12:q[0]>=at-1e-12;
+    const ia=inside(a),ib=inside(b);
+    if(ia)out.push(a);
+    if(ia!==ib&&Math.abs(b[0]-a[0])>1e-15){
+     const u=(at-a[0])/(b[0]-a[0]);out.push([at,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]);
+    }
+   }
+   return out;
+  };
+  // Capture the same faces used in the ordinary renderer, avoiding divergence.
+  const surfaces=[];
+  const record=(p,fill,attrs={})=>surfaces.push({p,fill,attrs});
+  if(m.fill){
+   record([[0,-w-pad,0],[l,-w-pad,0],[l,w+pad,0],[0,w+pad,0]],"var(--earth-terrain)",{"fill-opacity":.28,stroke:"none"});
+   record([[0,-w-pad,0],[l,-w-pad,0],[l,-w-pad,-extraDepth],[0,-w-pad,-extraDepth]],"var(--earth-dark)");
+   record([[l,-w-pad,0],[l,w+pad,0],[l,w+pad,-extraDepth],[l,-w-pad,-extraDepth]],"var(--earth-soil)");
+   for(const kind of ["far","floor","near"])for(const f of m.faces.filter(f=>f.kind===kind))record(f.p,kind==="floor"?"var(--earth-terrain)":"url(#earth-side)");
+   record(m.N,"var(--earth-light)");
+  }else{
+   record([[0,w,0],[l,w,0],[l,w+pad,0],[0,w+pad,0]],"var(--earth-terrain)");
+   for(const kind of ["far","floor","near"])for(const f of m.faces.filter(f=>f.kind===kind))record(f.p,kind==="floor"?"url(#earth-floor)":kind==="far"?"url(#earth-side)":"var(--earth-light)");
+   record([[0,-w-pad,0],[l,-w-pad,0],[l,-w,0],[0,-w,0]],"var(--earth-terrain)");
+   if(shape!=="pit")record([[l,-w-pad,-depth-extraDepth],[l,-w-pad,0],...m.N,[l,w+pad,0],[l,w+pad,-depth-extraDepth]],"var(--earth-soil)");
+   else record([[l,-w-pad,-extraDepth],[l,-w-pad,0],[l,w+pad,0],[l,w+pad,-extraDepth]],"var(--earth-soil)",{"fill-opacity":.40});
+   record([[0,-w-pad,-depth-extraDepth],[l,-w-pad,-depth-extraDepth],[l,-w-pad,0],[0,-w-pad,0]],"url(#earth-side)",{"fill-opacity":.52});
+   record([[0,-w,0],[l,-w,0],[l,w,0],[0,w,0]],"var(--model-ghost)",{"fill-opacity":.06,stroke:"var(--primary)","stroke-dasharray":"5 4"});
+  }
+  const solid=make(scene,"g",{"data-part":"remaining"});
+  const ghost=make(scene,"g",{"data-part":"deduction","data-length-fraction":fraction});
+  const valid=p=>p.length>=3&&p.some(q=>q.some((x,k)=>Math.abs(x-p[0][k])>1e-12));
+  if(fraction<1)for(const f of surfaces){
+   const p=clip(f.p,true);if(valid(p))poly(solid,p.map(P),f.fill,f.attrs);
+  }
+  // Draw a real cut-end on the remaining section. Use intersection of corresponding
+  // longitudinal edges, including sloping pit walls, at the same x station.
+  const cutProfile=m.F.map((p,i)=>{
+   const q=m.N[i],dx=q[0]-p[0],t=dx>1e-15?Math.max(0,Math.min(1,(at-p[0])/dx)):split.t;
+   return [at,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t];
+  });
+  // For a sloped pit, the clipping plane can pass through an end slope; the schematic
+  // outline is enough there, rather than inventing a full-depth vertical cap.
+  if(fraction<1&&shape!=="pit"){
+   const cap=m.fill?cutProfile:[[at,-w-pad,-depth-extraDepth],[at,-w-pad,0],...cutProfile,[at,w+pad,0],[at,w+pad,-depth-extraDepth]];
+   poly(solid,cap.map(P),"var(--earth-light)");
+   poly(solid,cap.map(P),"url(#earth-grain)",{stroke:"none"});
+  }
+  for(const f of surfaces){
+   const p=clip(f.p,false);if(valid(p))poly(ghost,p.map(P),"var(--model-ghost)",{"fill-opacity":.13,stroke:"var(--primary)","stroke-dasharray":"4 3","stroke-width":.85});
+  }
+  if(fraction<1){
+   const a=P([at,-w,0]),b=P([at,w,0]);
+   line(scene,a,b,{stroke:"var(--primary)","stroke-width":1.1,"stroke-dasharray":"4 3"});
+  }
  }
  const occupied=[],silhouette=ext.map(P);
  const iso=(a,b,k,gap,prefer)=>renderDimension(P(a),P(b),silhouette,{caption:cap(k),gap,prefer,occupied},(a,b,attrs)=>line(svg,a,b,attrs),(x,y,t,attrs)=>label(svg,x,y,t,attrs));
@@ -87,6 +165,7 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
  if(m.fill){poly(sectionSvg,[[30,top],[390,top],[390,top+14],[30,top+14]],"var(--earth-terrain)",{stroke:"none"});poly(sectionSvg,q,"var(--earth-soil)")}
  else {poly(sectionSvg,[[30,top],...q,[390,top],[390,bottom],[30,bottom]],"var(--earth-soil)");line(sectionSvg,[30,top],[left,top],{stroke:"var(--earth-terrain)","stroke-width":3});line(sectionSvg,[right,top],[390,top],{stroke:"var(--earth-terrain)","stroke-width":3})}
  line(sectionSvg,[left,top],[right,top],{stroke:"var(--primary)","stroke-dasharray":"4 3"});
+ if(shape==="variableTrench"&&fraction>0){const t=split.t,z=-(v[2]+(v[3]-v[2])*t);poly(sectionSvg,[[split.station,0],[split.station,z],[l,-v[3]],[l,0]].map(Q),"var(--model-ghost)",{"fill-opacity":.18,stroke:"var(--primary)","stroke-dasharray":"4 3","data-part":"deduction"})}
  const sectionOccupied=[];
  const d=(a,b,k,off,pref)=>renderDimension(Q(a),Q(b),q,{caption:cap(k),gap:off,prefer:pref,occupied:sectionOccupied,frame:[0,0,420,205]},(a,b,attrs)=>line(sectionSvg,a,b,attrs),(x,y,t,attrs)=>label(sectionSvg,x,y,t,attrs));
  if(shape==="variableTrench"){d([0,0],[l,0],"l",14,[0,-1]);d([0,0],[0,-v[2]],"h",16,[-1,0]);d([l,0],[l,-v[3]],"H",17,[1,0])}
@@ -101,6 +180,9 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
  sectionSvg.setAttribute("aria-label",m.sectionType+" – "+SHAPES[shape].label);
  const add=(tag,txt,parent=extras)=>{const e=document.createElement(tag);e.textContent=txt;parent.append(e);return e};
  add("strong",m.sectionType+" · rozměry");const row=add("div","");row.className="earth-dimensions";for(const k of fields){const item=add("span",cap(k),row);item.className=Object.hasOwn(preview.entered,k)?"entered":"unentered"}
- let total=0,invalid=false;for(const deduction of state.deductions){try{total+=measure(deduction,"earth",{allowZero:true}).total}catch{invalid=true}}
- note.textContent=preview.notice+"Náhled jednoho kusu. "+(total>0&&Number.isFinite(total)?"Odečty celkem: "+format(total)+" m³ (započteny ve výsledku; bez zadané polohy se v terénu nekreslí). ":"")+(invalid?"Některé odečty nejsou úplné. ":"")+"Rezerva nemění geometrii.";
+ if(r&&fraction>0){
+  const summary=add("div","Odečteno "+format(fraction*100)+" % délky · "+format(total)+" m³");summary.className="earth-cut-summary";
+  if(total>r.total)summary.textContent+=" · Součet převyšuje hrubý objem";
+ }
+ note.textContent=preview.notice+"Náhled jednoho kusu. "+(total>0&&Number.isFinite(total)?"Odečty celkem: "+format(total)+" m³. "+(r?"Průhledný konec znázorňuje podíl odečtů z délky, nikoli jejich skutečnou polohu. ":"Podíl se zobrazí po doplnění hlavního tvaru. "):"")+(invalid?"Některé odečty nejsou úplné. ":"")+"Rezerva nemění geometrii.";
 }

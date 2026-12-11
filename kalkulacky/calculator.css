@@ -30,3 +30,13 @@
 
 /* UI-GEO-01 */
 .calc .earth-dimensions .entered{color:var(--primary);font-weight:600}.calc .earth-dimensions .unentered{color:var(--quiet)}
+
+/* K01: a native, keyboard-accessible disclosure with visible affordance. */
+.calc #deductions details>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid transparent;border-radius:5px;cursor:pointer;transition:background-color .15s,border-color .15s;color:var(--ink)}
+.calc #deductions details>summary::-webkit-details-marker{display:none}
+.calc #deductions details>summary::before{content:"";flex:0 0 7px;width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);margin:0 3px 0 1px;color:var(--primary);transition:transform .15s}
+.calc #deductions details[open]>summary::before{transform:rotate(45deg) translateY(-2px)}
+.calc #deductions details>summary:hover,.calc #deductions details>summary:focus-visible{background:color-mix(in srgb,var(--iq) 13%,var(--surface));border-color:color-mix(in srgb,var(--iq) 40%,var(--border));color:var(--primary)}
+.calc #deductions details>summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.calc .earth-cut-summary{margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-weight:600;color:var(--primary);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.calc #deductions details>summary,.calc #deductions details>summary::before{transition:none}}
