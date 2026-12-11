@@ -37,3 +37,5 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 | `0.0.023tst` | 11. 12. 2026 | K01: jednotné zobrazení výsledků na dvě desetinná místa v UI a Signature PDF, vstupy a aritmetika zachovány. Issue #15. |
 
 | `0.0.024tst` | 11. 12. 2026 | K01.6: matematická a numerická kontrola, oprava tolerance úplného odečtu, audit. Issue #16. |
+
+| `0.0.025tst` | 11. 12. 2026 | K01: UI-INT-01 – jednotný IQ hover/focus a rozbalovací šipky, klikatelné náhledy jednotlivých tvarů, přepínání hlavního modelu a editoru; celkový výpočet a PDF zachovány. 46 regresních scénářů a předchozí simulace editoru; živý prohlížeč neověřen. Issue #18 / PR #19. |
