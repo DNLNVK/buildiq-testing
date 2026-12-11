@@ -23,27 +23,26 @@ export const SHAPES=Object.freeze({
  cuboid:{label:"Kvádr",mode:"volume",fields:["a","b","h"],formula:"a × b × h",calc:([a,b,h])=>a*b*h},
  cube:{label:"Krychle",mode:"volume",fields:["a"],formula:"a³",calc:([a])=>a*a*a},
  cylinder:{label:"Válec",mode:"volume",fields:["d","h"],formula:"π × d² × h / 4",calc:([d,h])=>Math.PI*d*d*h/4},
- cone:{label:"Kužel",mode:"volume",fields:["d","h"],formula:"π × d² × h / 12",calc:([d,h])=>Math.PI*d*d*h/12}
+ cone:{label:"Kužel",mode:"volume",fields:["d","h"],formula:"π × d² × h / 12",calc:([d,h])=>Math.PI*d*d*h/12},
+ trench:{label:"Rýha – svislé stěny",mode:"earth",fields:["l","b","h"],formula:"l × b × h",calc:([l,b,h])=>l*b*h},
+ slopeTrench:{label:"Rýha – svahované stěny",mode:"earth",fields:["l","b","B","h"],formula:"l × (b + B) × h / 2",calc:([l,b,B,h])=>{if(B<b)throw new RangeError("Horní šířka nesmí být menší než šířka dna.");return l*(b+B)*h/2}},
+ pit:{label:"Stavební jáma – obdélníková",mode:"earth",fields:["a","b","A","B","h"],formula:"h × (2 × a × b + a × B + A × b + 2 × A × B) / 6",calc:([a,b,A,B,h])=>{if(A<a||B<b)throw new RangeError("Horní rozměry nesmí být menší než rozměry dna.");return h*(2*a*b+a*B+A*b+2*A*B)/6}},
+ variableTrench:{label:"Rýha – proměnná hloubka",mode:"earth",fields:["l","b","h","H"],formula:"l × b × (h + H) / 2",calc:([l,b,h,H])=>l*b*(h+H)/2},
+ steppedTrench:{label:"Rýha – jeden stupeň",mode:"earth",fields:["l","b","B","h","H"],formula:"l × (b × h + B × H)",calc:([l,b,B,h,H])=>{if(B<b)throw new RangeError("Šířka horního stupně nesmí být menší než šířka dna.");return l*(b*h+B*H)}},
+ embankment:{label:"Násyp – konstantní průřez",mode:"earth",fields:["l","b","B","h"],formula:"l × (b + B) × h / 2",calc:([l,b,B,h])=>{if(B<b)throw new RangeError("Šířka základny nesmí být menší než šířka koruny.");return l*(b+B)*h/2}}
+
 });
-export function measure(row,mode,{allowZero=false}={}){
+export function measure(row,mode){
  const s=Object.hasOwn(SHAPES,row.shape)?SHAPES[row.shape]:null;
- if(!s||s.mode!==mode)throw new RangeError("Neplatný tvar.");
- const values=s.fields.map(k=>{
-  const {raw,unit}=row.values[k];
-  if(allowZero&&decimal(raw,{allowZero:true})===0){
-   if(!Object.hasOwn(LENGTH_UNITS,unit))throw new RangeError("Neznámá jednotka.");
-   return 0;
-  }
-  return metres(raw,unit);
- });
- const value=s.calc(values);
- const single=allowZero&&value===0&&values.includes(0)?0:positive(value);
+ if(!s||(s.mode!==mode&&!(mode==="earth"&&s.mode==="volume")))throw new RangeError("Neplatný tvar.");
+ const values=s.fields.map(k=>metres(row.values[k].raw,row.values[k].unit));
+ const single=positive(s.calc(values));
  const count=decimal(row.count,{integer:true});
- return {single,count,total:single===0?0:positive(single*count),formula:s.formula,values};
+ return {single,count,total:positive(single*count),formula:s.formula,values};
 }
 export function calculate(main, deductions, mode, reserve="0"){
  const gross=measure(main,mode);
- const rows=deductions.map(row=>measure(row,mode,{allowZero:true}));
+ const rows=deductions.map(row=>measure(row,mode));
  const deducted=rows.reduce((sum,row)=>sum+row.total,0);
  if(!Number.isFinite(deducted)||deducted>gross.total)throw new RangeError("Součet odečtů nesmí překročit hrubou hodnotu.");
  const net=gross.total-deducted;
