@@ -21,7 +21,7 @@ for(const [shape,values,expected] of cases)test("Earth geometry "+shape,()=>{
  assert.ok(flat(svg).some(n=>n.attrs["data-earth-shape"]===shape));
  assert.ok(flat(sec).some(n=>n.tag==="polygon"));
  assert.ok(!flat(svg).concat(flat(sec),flat(extra)).some(n=>Object.values(n.attrs).some(x=>/NaN|Infinity|undefined/.test(x))));
- assert.match(note.textContent,/1 m³/);
+ assert.match(note.textContent,/1,00 m³/);
 });
 test("pit top and bottom have correct lengths",()=>{
  const m=earthModel("pit",[4,3,8,7,2]);assert.equal(m.N[0][0]-m.F[0][0],8);assert.equal(m.N[1][0]-m.F[1][0],4);
