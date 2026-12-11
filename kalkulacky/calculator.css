@@ -11,3 +11,6 @@
 .calc #geometry{aspect-ratio:420/340;height:auto;min-height:0;margin:12px 0 4px;overflow:hidden;font-family:inherit;font-variant-numeric:tabular-nums}
 .calc #geometryNote{line-height:1.55;overflow-wrap:anywhere}
 .calc .legend span:first-child{color:var(--ink)}.calc .legend span:last-child{color:var(--primary)}
+
+/* K01 independent dimensioned cuts. */
+.calc .geometry-extras:empty{display:none}.calc .geometry-extras{border-top:1px solid var(--border);padding-top:12px;margin:12px 0;font-size:13px}.calc .geometry-extra-row{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}.calc .geometry-extra-row svg{width:74px;height:auto}.calc .geometry-extra-row small,.calc .geometry-extra-row b{display:block;overflow-wrap:anywhere}.calc .geometry-extra-row small{color:var(--quiet);font-size:11px}

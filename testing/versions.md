@@ -8,3 +8,4 @@ Předchozí kandidát `0.0.002tst`: `84744d33bb6f5cdcdd82b4aab6fb53f4b861f649`. 
 
 | `0.0.005tst` | 10. 12. 2026 | K01: třísloupcové UI, dynamický geometrický náhled, schematický průhledný podíl odečtů, zachovaný posuvník rezervy. |
 | `0.0.006tst` | 11. 12. 2026 | K01: pevný axonometrický náhled, stínování, kóty, ekvivalentní průhledný díl odečtů; odstraněno otáčení. |
+| `0.0.007tst` | 11. 12. 2026 | K01: rozměrové výřezy v osách a/b/h, schematické rozmístění bez překrytí, samostatné znázornění neumístitelných odečtů; součet a výpočet beze změny. |
