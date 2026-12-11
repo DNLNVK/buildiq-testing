@@ -71,3 +71,23 @@
  .calc .additional-model svg{width:100%;height:auto;max-height:160px}
  .calc #editorTitle{scroll-margin-top:16px}
 }
+
+/* UI-INT-02: one editor, one large viewport and only the other shapes below it. */
+@media screen{
+ .calc .shape-add-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
+ .calc .shape-add-actions #addShape,.calc .shape-add-actions #add{width:100%;margin:0;background:var(--surface);color:var(--primary);border:1px solid var(--border);font-size:13px;font-weight:600;white-space:normal}
+ .calc .shape-add-actions #addShape:hover,.calc .shape-add-actions #add:hover,.calc .shape-add-actions #addShape:focus-visible,.calc .shape-add-actions #add:focus-visible{background:var(--iq-hover);border-color:var(--iq-hover-border)}
+ .calc .shape-add-actions span{font-weight:400;color:var(--quiet)}
+ .calc .main-viewport{padding:10px;border:2px solid transparent;border-radius:5px;min-width:0}
+ .calc .main-viewport.main-shape-view{border-color:var(--iq)}
+ .calc #otherShapes{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+ .calc #otherShapes h3{margin:0;font-size:15px}
+ .calc #additionalModels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}
+ .calc button.additional-model{padding:8px;gap:4px;justify-content:space-between}
+ .calc button.main-shape-card,.calc button.main-shape-card:hover,.calc button.main-shape-card:focus-visible{border:2px solid var(--iq);padding:7px}
+ .calc .model-card-value{font-size:12px;font-weight:600;color:var(--primary);overflow-wrap:anywhere}
+ .calc .main-viewport .quiet:empty{display:none}
+ .calc .main-viewport .geometry-extras:empty{display:none}
+ .calc #editorTitle:focus{outline:none}
+ @media(max-width:360px){.calc .shape-add-actions{grid-template-columns:1fr}}
+}

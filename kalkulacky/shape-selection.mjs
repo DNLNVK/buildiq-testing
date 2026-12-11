@@ -7,3 +7,9 @@ export function locateShape(state,selected){
 export function shapeCards(state){
  return [{kind:"main",index:null,row:state.main},...["additions","deductions"].flatMap(kind=>state[kind].map((row,index)=>({kind,index,row})))];
 }
+
+// The large viewport owns the selected row. Only the other rows appear as cards.
+export function otherShapeCards(state,selected){
+ const current=locateShape(state,selected).row;
+ return shapeCards(state).filter(x=>x.row!==current);
+}

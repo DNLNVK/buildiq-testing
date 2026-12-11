@@ -31,3 +31,6 @@ Výsledky kalkulaček a mezivýsledky zobrazuj na dvě desetinná místa (včetn
 
 ## UI-INT-01 – jednotná interakce
 Všechny aktivní tlačítkové prvky, navigační záložky a klikatelné karty používají jemný IQ zelený hover a viditelný focus; neaktivní prvky hover nemají. Rozbalovací prvky používají jednotnou šipku doprava při sbalení a dolů při rozbalení (nativní details/summary nebo aria-expanded). Obyčejná akční tlačítka nemají falešnou rozbalovací šipku. Kliknutí na kartu složeného tvaru přepíná hlavní náhled a editor téže položky, nikoliv výpočet. Výběr je pouze stav UI; celkový výsledek a export zůstávají nezávislé. Společný styl v design.css.
+
+## UI-INT-02 – jeden editor a výměnný náhled
+U složených výpočtů má každý tvar jeden editor: aktivní položka se zobrazuje v hlavním viewportu, ostatní pouze v malých klikacích kartách bez duplicitních rozbalovacích formulářů. Hlavní tvar je trvale označen IQ zeleným rámečkem ve velkém i malém náhledu. Přidání položky ji rovnou vybere. Výběr nemění pořadí ani výpočet. Karty obsahují název, model a hodnotu, nikoli opakované dlouhé vysvětlivky.
