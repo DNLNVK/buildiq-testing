@@ -121,7 +121,7 @@ $("storeCalculation").onclick=()=>{
  $("calculationName").value="";renderWorksheet();$("notice").textContent="Výpočet přidán do dočasného listu.";
 };
 $("clearWorksheet").onclick=()=>{if(confirm("Vymazat celý dočasný list?")){worksheet.clear();renderWorksheet()}};
-function preparePrint(){renderSignature($("printWorksheet"),worksheet.list(),"0.0.028tst",new Date().toLocaleDateString("cs-CZ"))}
+function preparePrint(){renderSignature($("printWorksheet"),worksheet.list(),"0.0.029tst",new Date().toLocaleDateString("cs-CZ"))}
 $("exportWorksheet").onclick=()=>{if(!worksheet.list().length)return;preparePrint();window.print()};
 window.addEventListener("afterprint",()=>$("printWorksheet").replaceChildren());
 function resetSession(){saved=defaults();mode=saved.mode;state=saved[mode];selected=state.main;worksheet.clear();snapshotSerial=0;$("calculationName").value="";$("printWorksheet").replaceChildren();renderWorksheet();render()}

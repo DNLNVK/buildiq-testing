@@ -37,3 +37,6 @@ U složených výpočtů má každý tvar jeden editor: aktivní položka se zob
 
 ## UI-INT-03 – přehled položek a ovládací prvky
 Přehled tvarů pod tlačítky přidání je kompaktní klikací seznam všech položek (včetně hlavního tvaru); obsahuje název, typ a celkovou hodnotu položky včetně její případné dílčí rezervy, bez celkové rezervy výpočtu. Je synchronizovaný s jediným editorem a hlavním náhledem. Aktivní položka je zeleně zvýrazněná, hlavní tvar označen zeleným okrajem. Grafické karty ostatních položek zůstávají. Výchozí názvy: Přípočet N, Odečet N, uživatel může název změnit. Nativní select má neutrální text i položky, pouze rámeček focus/hover zelený; výběr položky se řídí nativním systémovým zvýrazněním. Posuvníky mají bílý kruhový jezdec 22 px se zeleným obrysem a klávesnicový focus; funkční rozsah a krok se nemění.
+
+## UI-NAV-01 – mobilní navigace
+V horní navigaci portálu musí být všechny názvy modulů čitelné bez vodorovného posouvání nebo oříznutí. Používej pružné mezery a velikost písma, zachovej 44px výšku ovládacích prvků a umožni zalomení na extrémně úzkém displeji. Platí pro všechny stránky se společnou hlavičkou; kontroluj šířky 320–430 px.

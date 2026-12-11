@@ -43,3 +43,4 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 
 | `0.0.027tst` | 11. 12. 2026 | K01: volitelné dílčí rezervy kladných tvarů, globální rezerva z čisté hodnoty včetně dílčích rezerv, UI/copy/PDF. Issue #21. |
 | `0.0.028tst` | 11. 12. 2026 | K01: klikací textový přehled, názvy Přípočet/Odečet, neutrální select, jednotné jezdce rezerv; hodnoty položek včetně dílčí rezervy (bez celkové), zachování PDF. Issue #22. |
+| `0.0.029tst` | 11. 12. 2026 | UI-NAV-01: společná horní navigace bez oříznutých názvů, responsivní mezery a typografie. Lokální Chromium: 15 šířek na izolované hlavičce. Issue #23. |
