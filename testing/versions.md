@@ -20,3 +20,4 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 | `0.0.012tst` | 11. 12. 2026 | K01: UI-GEO-01, živé výchozí modely všech 16 tvarů, nezadané kóty bez hodnot, reakce na každý platný vstup; výpočty a dočasný list/PDF zachovány. Issue #3. |
 | `0.0.013tst` | 11. 12. 2026 | K01: UI-GEO-02, technické kóty vně projekce, skutečné referenční body válce/kužele a zemních prací, vynášecí čáry, šikmé popisky a kontrola kolizí. Issue #4. |
 | `0.0.014tst` | 11. 12. 2026 | K01: rozbalovací šipka a IQ hover odečtů; zemní práce – průhledný úsek podle součtu objemů v poměru k délce. Issue #5. |
+| `0.0.015tst` | 11. 12. 2026 | K01: samostatné skicované SVG ikony režimů, IQ hover/focus a stabilní indikátor aktivní záložky; pravidlo dvou pokusů o GitHub přístup. Issue #6. |

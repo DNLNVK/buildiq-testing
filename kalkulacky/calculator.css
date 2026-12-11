@@ -40,3 +40,15 @@
 .calc #deductions details>summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .calc .earth-cut-summary{margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-weight:600;color:var(--primary);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.calc #deductions details>summary,.calc #deductions details>summary::before{transition:none}}
+
+/* K01 mode navigation: graphite sketch icons, stable active underline and IQ hover. */
+.calc .modes{gap:4px 8px;align-items:stretch}
+.calc .modes button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;white-space:nowrap;line-height:1.2;padding:8px 12px;border:0;border-bottom:3px solid transparent;border-radius:5px 5px 0 0;cursor:pointer;transition:background-color .15s,color .15s}
+.calc .modes button .mode-icon{display:block;width:24px;height:24px;flex:0 0 24px;object-fit:contain;opacity:.86;transition:opacity .15s}
+.calc .modes button[aria-pressed=true]{color:var(--primary);border-bottom-color:var(--iq);background:transparent}
+.calc .modes button:hover,.calc .modes button:focus-visible{background:color-mix(in srgb,var(--iq) 13%,var(--surface));color:var(--primary)}
+.calc .modes button:hover .mode-icon,.calc .modes button:focus-visible .mode-icon,.calc .modes button[aria-pressed=true] .mode-icon{opacity:1}
+.calc .modes button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.dark .calc .modes .mode-icon{filter:brightness(1.22)}
+@media(max-width:540px){.calc .modes{gap:4px;flex-wrap:wrap}.calc .modes button{font-size:clamp(12px,3.55vw,14px);padding:8px 6px;gap:5px}.calc .modes button .mode-icon{width:20px;height:20px;flex-basis:20px}}
+@media(prefers-reduced-motion:reduce){.calc .modes button,.calc .modes button .mode-icon{transition:none}}

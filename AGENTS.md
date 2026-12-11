@@ -16,3 +16,6 @@ Každý tvar má ihned po výběru živý model. Nezadané rozměry jsou pouze p
 
 ## UI-GEO-02 – technické kótování
 Kóty musí být ukotveny ve skutečných referenčních bodech měřeného rozměru, vyneseny vně promítnutého obrysu, s čitelným popiskem rovnoběžným s kótovací čarou. Skryté části vynášecích čar jsou jemně přerušované. Výchozí kóty bez čísla zůstávají. Používej společný modul kalkulacky/dimension-layout.mjs; kontroluj dlouhé, nízké, vysoké a úzké tvary a kolize popisků. Geometrie ani výpočet se kótováním nemění.
+
+## Přístup ke GitHubu – pravidlo dvou pokusů
+Před tvrzením, že GitHub není dostupný, vždy skutečně prověř dostupné konektorové nástroje a přístup ke konkrétnímu repozitáři. Pokud první pokus selže, znovu vyhledej nástroje a proveď druhou nezávislou kontrolu (např. načtení repozitáře a HEAD). Teprve pokud ani druhý pokus neumožní požadovaný přístup, oznam konkrétní překážku. Nezaměňuj nemožnost veřejného webového přístupu za nedostupnost GitHub konektoru. Neopakuj neověřený zápis; po chybě zápisu nejprve ověř jeho skutečný stav a aktuální HEAD.
