@@ -1,7 +1,7 @@
-import {format,formatDimension,SHAPES,calculate} from "./core.mjs?v=0.0.027tst";
+import {format,formatDimension,SHAPES,calculate} from "./core.mjs?v=0.0.030tst";
 import {captureSVG,describeInputs,groupPrintShapes} from "./worksheet.mjs?v=0.0.024tst";
-import {drawGeometry} from "./geometry.mjs?v=0.0.024tst";
-import {drawEarth} from "./earth-geometry.mjs?v=0.0.024tst";
+import {drawGeometry} from "./geometry.mjs?v=0.0.030tst";
+import {drawEarth} from "./earth-geometry.mjs?v=0.0.030tst";
 
 export const PRINT_PALETTE=Object.freeze({
  "--model-face":"#d9dbd6","--model-face-dark":"#a8ada5","--model-top-light":"#f5f6f2","--model-top-dark":"#d0d5cd","--model-edge":"#596159","--model-grid":"#e6e9e3","--model-ghost":"#a5bd87","--model-shadow":"#c5cbc3","--model-dim":"#252925","--surface":"#ffffff","--primary":"#426617","--quiet":"#5e665d","--iq":"#83b833","--earth-soil":"#d8c6ae","--earth-dark":"#ae977b","--earth-light":"#eee5d7","--earth-terrain":"#b3bd9e","--earth-edge":"#80705e"
@@ -63,7 +63,7 @@ export function renderSignature(host,entries,version,date){
   }
   const summary=el("section",undefined,"signature-summary");summary.append(el("h2","KONTROLA A SOUHRN","signature-section-title"));
   for(const s of e.summary){const line=el("div",undefined,"signature-step");line.append(el("strong",s.label),el("span",s.formula));summary.append(line)}
-  a.append(summary,el("p","Náhledy jednotlivých tvarů zachovávají poměry zadaných rozměrů; každý má vlastní měřítko. Výsledky jsou zobrazeny na dvě desetinná místa; výpočty používají nezaokrouhlené hodnoty. Rozhodující jsou číselné vstupy. Případné vzájemné překrytí zohledňuje uživatel."+ (e.mode==="earth"?" U zemních prací nejde o posouzení bezpečnosti výkopu.":""),"signature-note"));
+  a.append(summary,el("p","Náhledy jednotlivých tvarů zachovávají poměry zadaných rozměrů; každý má vlastní měřítko. Výsledky jsou obvykle zobrazeny na dvě desetinná místa; malé nenulové hodnoty mají více číslic; výpočty používají nezaokrouhlené hodnoty. Rozhodující jsou číselné vstupy. Případné vzájemné překrytí zohledňuje uživatel."+ (e.mode==="earth"?" U zemních prací nejde o posouzení bezpečnosti výkopu.":""),"signature-note"));
   const footer=el("footer",undefined,"signature-footer");footer.append(el("span","Vytvořeno v BuildIQ · K01 / Geometrie a kubatury"),el("span",version+" · "+date));a.append(footer);host.append(a);
  }
 }

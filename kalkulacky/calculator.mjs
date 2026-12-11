@@ -1,10 +1,10 @@
-import {locateShape,otherShapeCards,shapeCards,shapeDisplayName,nextShapeName,shapeItemTotal} from "./shape-selection.mjs?v=0.0.028tst";
+import {locateShape,otherShapeCards,shapeCards,shapeDisplayName,nextShapeName,shapeItemTotal} from "./shape-selection.mjs?v=0.0.030tst";
 import {baseShape,shapeOptions,regularShape} from "./shape-options.mjs?v=0.0.020tst";
 import {createWorksheet} from "./worksheet.mjs?v=0.0.024tst";
-import {buildSignatureSnapshot,renderSignature} from "./print-signature.mjs?v=0.0.027tst";
-import {drawEarth} from "./earth-geometry.mjs?v=0.0.024tst";
-import {drawGeometry} from "./geometry.mjs?v=0.0.024tst";
-import {SHAPES,calculate,measure,format} from "./core.mjs?v=0.0.027tst";
+import {buildSignatureSnapshot,renderSignature} from "./print-signature.mjs?v=0.0.030tst";
+import {drawEarth} from "./earth-geometry.mjs?v=0.0.030tst";
+import {drawGeometry} from "./geometry.mjs?v=0.0.030tst";
+import {SHAPES,calculate,measure,format} from "./core.mjs?v=0.0.030tst";
 import {usesProportionalCut} from "./cut-layout.mjs?v=0.0.016tst";
 const $=id=>document.getElementById(id), key="buildiq-testing-calculator-draft-v1";
 const names={a:"Délka / strana a",b:"Šířka / strana b",h:"Kolmá výška / tloušťka",d:"Průměr d",D:"Vnější průměr D"};
@@ -121,7 +121,7 @@ $("storeCalculation").onclick=()=>{
  $("calculationName").value="";renderWorksheet();$("notice").textContent="Výpočet přidán do dočasného listu.";
 };
 $("clearWorksheet").onclick=()=>{if(confirm("Vymazat celý dočasný list?")){worksheet.clear();renderWorksheet()}};
-function preparePrint(){renderSignature($("printWorksheet"),worksheet.list(),"0.0.029tst",new Date().toLocaleDateString("cs-CZ"))}
+function preparePrint(){renderSignature($("printWorksheet"),worksheet.list(),"0.0.030tst",new Date().toLocaleDateString("cs-CZ"))}
 $("exportWorksheet").onclick=()=>{if(!worksheet.list().length)return;preparePrint();window.print()};
 window.addEventListener("afterprint",()=>$("printWorksheet").replaceChildren());
 function resetSession(){saved=defaults();mode=saved.mode;state=saved[mode];selected=state.main;worksheet.clear();snapshotSerial=0;$("calculationName").value="";$("printWorksheet").replaceChildren();renderWorksheet();render()}

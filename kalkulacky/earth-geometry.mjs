@@ -1,5 +1,5 @@
-import {measure,format,formatDimension,SHAPES} from "./core.mjs?v=0.0.024tst";
-import {createPreview} from "./geometry-preview.mjs?v=0.0.024tst";
+import {measure,format,formatDimension,SHAPES} from "./core.mjs?v=0.0.030tst";
+import {createPreview} from "./geometry-preview.mjs?v=0.0.030tst";
 import {renderDimension} from "./dimension-layout.mjs?v=0.0.022tst";
 import {aggregateCuts,usesProportionalCut,deductionFraction} from "./cut-layout.mjs?v=0.0.016tst";
 export function earthModel(shape,v){

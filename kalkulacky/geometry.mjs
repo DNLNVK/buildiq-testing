@@ -1,6 +1,6 @@
-import {measure,format,formatDimension,SHAPES} from "./core.mjs?v=0.0.024tst";
+import {measure,format,formatDimension,SHAPES} from "./core.mjs?v=0.0.030tst";
 import {aggregateCuts,usesProportionalCut,deductionFraction,remainingArc} from "./cut-layout.mjs?v=0.0.016tst";
-import {createPreview} from "./geometry-preview.mjs?v=0.0.024tst";
+import {createPreview} from "./geometry-preview.mjs?v=0.0.030tst";
 import {renderDimension} from "./dimension-layout.mjs?v=0.0.022tst";
 export function drawGeometry(svg,note,state,mode,extras){
  const NS="http://www.w3.org/2000/svg";

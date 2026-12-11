@@ -1,3 +1,4 @@
+import {format} from "./core.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {locateShape,shapeCards,otherShapeCards,shapeDisplayName,nextShapeName,shapeItemTotal} from "./shape-selection.mjs";
@@ -31,3 +32,5 @@ test("shape list includes local reserve, count and excludes global reserve",()=>
  assert.equal(shapeItemTotal("deductions",{...row,values:{...row.values,h:{raw:"0",unit:"m"}}},"volume"),0);
  assert.throws(()=>shapeItemTotal("additions",{...row,localReserve:"x"},"volume"));
 });
+
+test("small deduction in shape list",()=>{const r={shape:"cuboid",count:"1",values:{a:{raw:"0,1",unit:"m"},b:{raw:"0,1",unit:"m"},h:{raw:"0,2",unit:"m"}}};assert.equal(format(shapeItemTotal("deductions",r,"volume")),"0,002");});

@@ -14,7 +14,7 @@ export function withReserve(net,percent){if(!Number.isFinite(net)||net<0||!Numbe
 export function formatDimension(n){if(!Number.isFinite(n))throw new RangeError("Neplatný výsledek.");if(n!==0&&Math.abs(n)<0.000001)return n.toExponential(6).replace(".",",");return new Intl.NumberFormat("cs-CZ",{maximumFractionDigits:6}).format(n);}
 
 // Display quantities only; never round the arithmetic or the input dimensions.
-export function format(n){if(!Number.isFinite(n))throw new RangeError("Neplatný výsledek.");return new Intl.NumberFormat("cs-CZ",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false}).format(Object.is(n,-0)?0:n);}
+export function format(n){if(!Number.isFinite(n))throw new RangeError("Neplatný výsledek.");if(n!==0&&Math.abs(n)<0.005){if(Math.abs(n)<0.000001)return n.toExponential(2).replace(".",",");return new Intl.NumberFormat("cs-CZ",{maximumSignificantDigits:3,useGrouping:false}).format(n);}return new Intl.NumberFormat("cs-CZ",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false}).format(Object.is(n,-0)?0:n);}
 export const SHAPES=Object.freeze({
  rectangle:{label:"Obdélník",mode:"area",fields:["a","b"],formula:"a × b",calc:([a,b])=>a*b},
  square:{label:"Čtverec",mode:"area",fields:["a"],formula:"a²",calc:([a])=>a*a},

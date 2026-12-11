@@ -1,4 +1,4 @@
-import {measure,calculate} from "./core.mjs?v=0.0.027tst";
+import {measure,calculate} from "./core.mjs?v=0.0.030tst";
 // Selection is UI-only; never mutates the calculation or reorders its rows.
 export function locateShape(state,selected){
  if(selected===state.main)return {kind:"main",index:null,row:state.main};
