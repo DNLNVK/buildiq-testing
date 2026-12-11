@@ -26,3 +26,5 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 | `0.0.017tst` | 11. 12. 2026 | K01.4: samostatné výpočtové jádro devíti betonových konstrukcí, volitelné bedněné plochy, samostatné odečty a rezerva. UI zatím nepřipojeno. Issue #8. |
 
 | `0.0.018tst` | 11. 12. 2026 | K01.4: kvádr/krychle a obdélník/čtverec sjednoceny v UI včetně odečtů, volitelné povrchy těles a PDF. Issue #9. |
+
+| `0.0.019tst` | 11. 12. 2026 | K01.4: odstraněny volitelné povrchy z UI a exportu; sjednocené tvary a výpočetní moduly zachovány. Issue #10. |
