@@ -1,5 +1,5 @@
 import {measure,format,SHAPES} from "./core.mjs?v=0.0.009tst";
-import {aggregateCuts} from "./cut-layout.mjs?v=0.0.009tst";
+import {aggregateCuts,usesProportionalCut,deductionFraction,remainingArc} from "./cut-layout.mjs?v=0.0.016tst";
 import {createPreview} from "./geometry-preview.mjs?v=0.0.012tst";
 import {renderDimension} from "./dimension-layout.mjs?v=0.0.013tst";
 export function drawGeometry(svg,note,state,mode,extras){
@@ -8,6 +8,7 @@ export function drawGeometry(svg,note,state,mode,extras){
  const preview=createPreview(state.main,mode),shape=state.main.shape,raw=preview.values,r={values:raw,count:preview.count,total:preview.actual?.total};
  let sum=0,invalid=false;const rows=[];
  for(const [index,d] of state.deductions.entries()){try{const m=measure(d,mode,{allowZero:true});sum+=m.total;rows.push({...m,shape:d.shape,name:d.name||"",index})}catch{invalid=true}}
+ const proportional=usesProportionalCut(shape),fraction=proportional?deductionFraction(r.total,sum):0;
  const plan=aggregateCuts({...r,shape},rows);
  if(extras)extras.replaceChildren();
  // Normalize before projection to keep very large/small valid dimensions finite.
@@ -67,7 +68,24 @@ export function drawGeometry(svg,note,state,mode,extras){
  // This is NOT a Boolean volume subtraction; the numeric result uses core.mjs.
  const rem=Object.fromEntries(Object.entries(plan.remaining).map(([k,x])=>[k,x/divisor]));
  const positive=keys=>keys.every(k=>rem[k]>0);
- if(!plan.changed){
+ svg.setAttribute("data-cut-mode",proportional?"percentage":"axes");
+ svg.setAttribute("data-deduction-fraction",String(fraction));
+ if(proportional&&fraction>0){
+  if(area){
+   make("path",{d:areaPath(foot,inner),fill:"var(--model-ghost)",opacity:.24,"fill-rule":"evenodd",stroke:"var(--primary)","stroke-dasharray":"4 3","data-part":"deduction"});
+   if(fraction<1){
+    const arc=remainingArc(v[0],fraction);
+    const sector=shape==="ring"?arc.concat(remainingArc(v[1],fraction).reverse()):[[0,0],...arc];
+    make("path",{d:areaPath(sector,[]),fill:"url(#k01-top)","fill-rule":"evenodd",stroke:"var(--model-edge)","stroke-width":.9,"data-part":"remaining"});
+   }
+  }else{
+   solid(foot,cone?foot.map(()=>[0,0]):foot,0,height,true,true);
+   if(fraction<1){
+    const arc=remainingArc(v[0],fraction),sector=[[0,0],...arc];
+    solid(sector,cone?sector.map(()=>[0,0]):sector,0,height,false,true);
+   }
+  }
+ }else if(proportional||!plan.changed){
   if(area)make("path",{d:areaPath(foot,inner),fill:"url(#k01-top)","fill-rule":"evenodd",stroke:"var(--model-edge)","stroke-width":.9,"data-part":"remaining"});
   else solid(foot,cone?foot.map(()=>[0,0]):foot,0,height,false,curved);
  }else{
@@ -134,12 +152,13 @@ export function drawGeometry(svg,note,state,mode,extras){
  const f=x=>Number.isFinite(x)?format(x):"mimo rozsah";
  if(extras&&rows.length&&preview.complete){
   const add=(tag,txt,parent=extras)=>{const e=document.createElement(tag);e.textContent=txt;parent.append(e);return e};
+  if(proportional){const s=add("div","Odečteno "+f(fraction*100)+" % "+(area?"plochy":"objemu"));s.className="earth-cut-summary"}else{
   add("strong","Součty rozměrů – pouze náhled");
   for(const k of Object.keys(plan.original)){
    const row=add("div","");row.className="geometry-axis-row";
    add("b",k,row);
    add("span",f(plan.original[k])+" − "+f(plan.sum[k])+" = "+f(plan.remaining[k])+" m",row);
-  }
+  }}
  }
- note.textContent=preview.notice+(invalid?"Některé odečty nejsou úplné. ":"")+(preview.complete&&sum>r.total?"Součet odečtů překračuje hlavní hodnotu. ":"")+(rows.length?"Matematický součet odečtů: "+f(sum)+" "+unit+". ":"")+(preview.complete&&plan.clamped.length?"V náhledu dosažena nula v ose "+plan.clamped.join(", ")+". ":"")+(plan.unmatched.length?"Rozměry bez odpovídající osy ("+plan.unmatched.join(", ")+") nemění náhled, ale započítávají se do výpočtu. ":"")+"Náhled je schematický, nikoli výpočet čisté geometrie.";
+ note.textContent=preview.notice+(invalid?"Některé odečty nejsou úplné. ":"")+(preview.complete&&sum>r.total?"Součet odečtů překračuje hlavní hodnotu. ":"")+(rows.length?"Matematický součet odečtů: "+f(sum)+" "+unit+". ":"")+(!proportional&&preview.complete&&plan.clamped.length?"V náhledu dosažena nula v ose "+plan.clamped.join(", ")+". ":"")+(!proportional&&plan.unmatched.length?"Rozměry bez odpovídající osy ("+plan.unmatched.join(", ")+") nemění náhled, ale započítávají se do výpočtu. ":"")+(proportional?"Průhledná výseč odpovídá poměru odečtené "+(area?"plochy":"kubatury")+" k hrubé hodnotě; neznázorňuje skutečnou polohu odečtů.":"Náhled je schematický, nikoli výpočet čisté geometrie.");
 }

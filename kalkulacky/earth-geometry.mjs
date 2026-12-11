@@ -1,6 +1,7 @@
 import {measure,format,SHAPES} from "./core.mjs?v=0.0.010tst";
 import {createPreview} from "./geometry-preview.mjs?v=0.0.012tst";
 import {renderDimension} from "./dimension-layout.mjs?v=0.0.013tst";
+import {aggregateCuts,usesProportionalCut,deductionFraction} from "./cut-layout.mjs?v=0.0.016tst";
 export function earthModel(shape,v){
  const [a,b,c,d,e]=v;
  let length=a,front,back,section,sectionType="Příčný řez",fill=false;
@@ -21,8 +22,7 @@ export function earthModel(shape,v){
  return {shape,length,width,depth,front,back,F,N,faces,section,sectionType,fill};
 }
 export function earthDeductionFraction(gross,deducted){
- if(!Number.isFinite(gross)||gross<=0||!Number.isFinite(deducted)||deducted<=0)return 0;
- return Math.min(1,deducted/gross);
+ return deductionFraction(gross,deducted);
 }
 // Interpolate each pair of corresponding vertices along the longitudinal axis.
 // For a pit the section widths/depths still correspond to the original sloped envelope.
@@ -36,8 +36,11 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
  svg.replaceChildren();sectionSvg.replaceChildren();extras.replaceChildren();
  const preview=createPreview(state.main,"earth"),r=preview.actual,shape=state.main.shape,raw=preview.values;
  const unit=Math.max(...raw),v=raw.map(x=>x/unit),m=earthModel(shape,v);
- let total=0,invalid=false;for(const deduction of state.deductions){try{total+=measure(deduction,"earth",{allowZero:true}).total}catch{invalid=true}}
- const fraction=earthDeductionFraction(r?.total,total),split=splitEarthLength(m,fraction);
+ let total=0,invalid=false;const rows=[];for(const deduction of state.deductions){try{const d=measure(deduction,"earth",{allowZero:true});total+=d.total;rows.push({...d,shape:deduction.shape})}catch{invalid=true}}
+ const proportional=usesProportionalCut(shape),fraction=proportional?earthDeductionFraction(r?.total,total):0,split=splitEarthLength(m,fraction);
+ const axisPlan=proportional?null:aggregateCuts({shape,values:raw},rows);
+ const reduced=axisPlan?{...axisPlan.remaining,b:Math.min(axisPlan.remaining.b,axisPlan.remaining.B)}:null;
+ const reducedModel=reduced&&reduced.l>0&&reduced.B>0&&reduced.h>0?earthModel(shape,[reduced.l/unit,reduced.b/unit,reduced.B/unit,reduced.h/unit]):null;
  const make=(parent,tag,attrs={},txt)=>{const e=document.createElementNS(NS,tag);for(const [k,val] of Object.entries(attrs))e.setAttribute(k,String(val));if(txt!==undefined)e.textContent=txt;parent.append(e);return e};
  const points=p=>p.map(q=>q.map(n=>n.toFixed(3)).join(",")).join(" ");
  const poly=(parent,p,fill,attrs={})=>make(parent,"polygon",{points:points(p),fill,stroke:"var(--earth-edge)","stroke-width":.8,"stroke-linejoin":"round",...attrs});
@@ -59,7 +62,7 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
  const P=p=>{const [x,y]=projection(...p);return [210+(x-(x0+x1)/2)*s,138+(y-(y0+y1)/2)*s]};
  const grid=make(svg,"g",{opacity:.45});
  for(let i=-6;i<=6;i++){const y=152+i*24;line(grid,[15,y-70],[405,y+70],{stroke:"var(--model-grid)","stroke-width":.55});line(grid,[15,y+70],[405,y-70],{stroke:"var(--model-grid)","stroke-width":.55})}
- const scene=make(svg,"g",{"data-earth-shape":shape,"data-deduction-fraction":fraction});
+ const scene=make(svg,"g",{"data-earth-shape":shape,"data-deduction-fraction":fraction,"data-cut-mode":proportional?"percentage":"axes"});
  let target=scene;
  const face=(p,fill,attrs={})=>poly(target,p.map(P),fill,attrs);
  const renderFull=()=>{ if(m.fill){
@@ -81,7 +84,20 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
  }
 
  };
- if(fraction===0){renderFull()}
+ if(m.fill&&axisPlan?.changed){
+  face([[0,-w-pad,0],[l,-w-pad,0],[l,w+pad,0],[0,w+pad,0]],"var(--earth-terrain)",{"fill-opacity":.28,stroke:"none"});
+  face([[0,-w-pad,0],[l,-w-pad,0],[l,-w-pad,-extraDepth],[0,-w-pad,-extraDepth]],"var(--earth-dark)");
+  face([[l,-w-pad,0],[l,w+pad,0],[l,w+pad,-extraDepth],[l,-w-pad,-extraDepth]],"var(--earth-soil)");
+  target=make(scene,"g",{"data-part":"deduction",opacity:.30});
+  for(const f of m.faces)face(f.p,"var(--model-ghost)",{stroke:"var(--primary)","stroke-dasharray":"4 3"});
+  face(m.N,"var(--model-ghost)",{stroke:"var(--primary)","stroke-dasharray":"4 3"});
+  if(reducedModel){
+   target=make(scene,"g",{"data-part":"remaining"});
+   for(const kind of ["far","floor","near"])for(const f of reducedModel.faces.filter(f=>f.kind===kind))face(f.p,kind==="floor"?"var(--earth-terrain)":"url(#earth-side)");
+   face(reducedModel.N,"var(--earth-light)");face(reducedModel.N,"url(#earth-grain)",{stroke:"none"});
+  }
+  target=scene;
+ }else if(fraction===0){renderFull()}
  else{
   // Clip each longitudinal face in model coordinates, including terrain shoulders.
   // Interpolation gives the requested percentage of length; not a Boolean volume operation.
@@ -162,7 +178,7 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
  const secScale=Math.min(214/Math.max(maxX-minX,1e-12),74/Math.max(maxZ-minZ,1e-12));
  const Q=([x,z])=>[210+(x-(minX+maxX)/2)*secScale,104-(z-(minZ+maxZ)/2)*secScale];
  const q=sec.map(Q),left=Math.min(...q.map(p=>p[0])),right=Math.max(...q.map(p=>p[0])),top=Q([0,0])[1],bottom=Math.max(...q.map(p=>p[1]))+20;
- if(m.fill){poly(sectionSvg,[[30,top],[390,top],[390,top+14],[30,top+14]],"var(--earth-terrain)",{stroke:"none"});poly(sectionSvg,q,"var(--earth-soil)")}
+ if(m.fill){poly(sectionSvg,[[30,top],[390,top],[390,top+14],[30,top+14]],"var(--earth-terrain)",{stroke:"none"});if(axisPlan?.changed){poly(sectionSvg,q,"var(--model-ghost)",{"fill-opacity":.25,stroke:"var(--primary)","stroke-dasharray":"4 3","data-part":"deduction"});if(reducedModel)poly(sectionSvg,reducedModel.section.map(Q),"var(--earth-soil)",{"data-part":"remaining"})}else poly(sectionSvg,q,"var(--earth-soil)") }
  else {poly(sectionSvg,[[30,top],...q,[390,top],[390,bottom],[30,bottom]],"var(--earth-soil)");line(sectionSvg,[30,top],[left,top],{stroke:"var(--earth-terrain)","stroke-width":3});line(sectionSvg,[right,top],[390,top],{stroke:"var(--earth-terrain)","stroke-width":3})}
  line(sectionSvg,[left,top],[right,top],{stroke:"var(--primary)","stroke-dasharray":"4 3"});
  if(shape==="variableTrench"&&fraction>0){const t=split.t,z=-(v[2]+(v[3]-v[2])*t);poly(sectionSvg,[[split.station,0],[split.station,z],[l,-v[3]],[l,0]].map(Q),"var(--model-ghost)",{"fill-opacity":.18,stroke:"var(--primary)","stroke-dasharray":"4 3","data-part":"deduction"})}
@@ -184,5 +200,6 @@ export function drawEarth(svg,sectionSvg,note,extras,state){
   const summary=add("div","Odečteno "+format(fraction*100)+" % délky · "+format(total)+" m³");summary.className="earth-cut-summary";
   if(total>r.total)summary.textContent+=" · Součet převyšuje hrubý objem";
  }
- note.textContent=preview.notice+"Náhled jednoho kusu. "+(total>0&&Number.isFinite(total)?"Odečty celkem: "+format(total)+" m³. "+(r?"Průhledný konec znázorňuje podíl odečtů z délky, nikoli jejich skutečnou polohu. ":"Podíl se zobrazí po doplnění hlavního tvaru. "):"")+(invalid?"Některé odečty nejsou úplné. ":"")+"Rezerva nemění geometrii.";
+ if(r&&axisPlan?.changed){add("strong","Součty rozměrů – pouze náhled");for(const k of fields){const item=add("div",k+": "+format(axisPlan.original[k])+" − "+format(axisPlan.sum[k])+" = "+format(axisPlan.remaining[k])+" m");item.className="earth-cut-summary"}if(reduced.b<axisPlan.remaining.b)add("small","Koruna je v náhledu omezena šířkou základny.");}
+ note.textContent=preview.notice+"Náhled jednoho kusu. "+(total>0&&Number.isFinite(total)?"Odečty celkem: "+format(total)+" m³. "+(proportional?(r?"Průhledný konec znázorňuje podíl odečtů z délky, nikoli jejich skutečnou polohu. ":"Podíl se zobrazí po doplnění hlavního tvaru. "):"Násyp se zmenšuje po odpovídajících rozměrech. "):"")+(axisPlan?.unmatched.length?"Rozměry bez odpovídající osy ("+axisPlan.unmatched.join(", ")+") nemění náhled. ":"")+(invalid?"Některé odečty nejsou úplné. ":"")+"Rezerva nemění geometrii.";
 }

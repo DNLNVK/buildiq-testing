@@ -19,3 +19,6 @@ Kóty musí být ukotveny ve skutečných referenčních bodech měřeného rozm
 
 ## Přístup ke GitHubu – pravidlo dvou pokusů
 Před tvrzením, že GitHub není dostupný, vždy skutečně prověř dostupné konektorové nástroje a přístup ke konkrétnímu repozitáři. Pokud první pokus selže, znovu vyhledej nástroje a proveď druhou nezávislou kontrolu (např. načtení repozitáře a HEAD). Teprve pokud ani druhý pokus neumožní požadovaný přístup, oznam konkrétní překážku. Nezaměňuj nemožnost veřejného webového přístupu za nedostupnost GitHub konektoru. Neopakuj neověřený zápis; po chybě zápisu nejprve ověř jeho skutečný stav a aktuální HEAD.
+
+## UI-GEO-03 – způsob vizuálních odečtů
+Pouze kruh, mezikruží, válec, kužel a výkopy (rýhy, stavební jáma) používají poměrové zobrazení podle součtu odečtů / hrubé hodnoty. U kruhových tvarů jde o kruhovou výseč, u výkopů o úsek délky. Všechny ostatní tvary, včetně násypu, používají součet jednotlivých odpovídajících rozměrů (u násypu a = l). Vizuální reprezentace nikdy nemění matematický výpočet. Procentuální odečet se nevykresluje z pomocných výchozích rozměrů.

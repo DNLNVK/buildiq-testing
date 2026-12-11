@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
-<defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8f8f3"/><stop offset="1" stop-color="#c5c9c1"/></linearGradient><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="#667065" stroke-width=".65" opacity=".36"/></pattern></defs>
-<g stroke-linecap="round" stroke-linejoin="round"><path d="M5 23L27 12L59 27L37 38Z" fill="#b9c3aa" stroke="#535b51" stroke-width="1.8"/>
-<path d="M5 23L37 38L37 54L5 39Z" fill="#c9beb0" stroke="#535b51" stroke-width="1.8"/>
-<path d="M37 38L59 27L59 43L37 54Z" fill="#a99b88" stroke="#535b51" stroke-width="1.8"/>
-<path d="M5 23L37 38L37 54L5 39Z M37 38L59 27L59 43L37 54Z" fill="url(#hatch)"/>
-<path d="M14 19L23 15L50 28L41 33L36 42L22 35Z" fill="#f3f1ea" stroke="#535b51" stroke-width="1.6"/>
-<path d="M23 15L50 28L46 37L21 25Z" fill="#a99b88" stroke="#535b51" stroke-width="1.4"/>
-<path d="M14 19L41 33M23 15L50 28" stroke="#83b833" stroke-width="2.2"/>
-<path d="M3 21L27 9L62 25M3 41L37 57L62 44" stroke="#697165" stroke-width=".9" opacity=".65"/></g></svg>
+<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="#667065" stroke-width=".7" opacity=".40"/></pattern></defs>
+<g stroke="#4e5650" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+<path d="M10 43H36C43 43 45 55 36 56H10C2 56 2 43 10 43Z" fill="#a2aaa0"/>
+<path d="M10 47H36C40 47 40 52 36 52H10C6 52 6 47 10 47Z" fill="#e1e4dc" stroke-width="1.5"/>
+<path d="M9 35H20V23H34L38 35V43H9Z" fill="#c6cbc2"/>
+<path d="M23 26H32L35 35H23Z" fill="#f3f5ef" stroke-width="1.4"/>
+<path d="M9 35H20V43H9Z" fill="url(#hatch)" stroke="none"/>
+<path d="M35 37L43 14L51 11L57 34L52 37L46 20L40 40Z" fill="#c6cbc2"/>
+<path d="M43 14L51 11L57 34" stroke="#83b833" stroke-width="2.6"/>
+<path d="M52 37L58 34L61 43L57 49L47 48L48 43Z" fill="#a2aaa0"/>
+<path d="M48 43L57 49" stroke-width="1.2"/>
+<path d="M8 36L19 36" stroke="#83b833" stroke-width="2.4"/>
+<path d="M3 59L43 59M42 56L61 54M18 21L34 21M42 11L50 8" stroke="#737b71" stroke-width=".8" opacity=".7"/>
+</g></svg>
