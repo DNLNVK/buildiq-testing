@@ -1,5 +1,5 @@
-import {measure,format,SHAPES} from "./core.mjs?v=0.0.008tst";
-import {aggregateCuts} from "./cut-layout.mjs?v=0.0.008tst";
+import {measure,format,SHAPES} from "./core.mjs?v=0.0.009tst";
+import {aggregateCuts} from "./cut-layout.mjs?v=0.0.009tst";
 export function drawGeometry(svg,note,state,mode,extras){
  const NS="http://www.w3.org/2000/svg";
  svg.replaceChildren();
