@@ -1,0 +1,102 @@
+/* Academy / Editorial: shared BuildIQ tokens, no layout dependencies on lesson contents. */
+.biq-academy .mast{height:auto;position:relative;max-width:1480px}
+.biq-academy .mast a[aria-current=page]{color:var(--primary);box-shadow:inset 0 -3px var(--iq)}
+.biq-academy .academy-masthead{max-width:1480px;margin:auto;padding:20px 5%;display:flex;align-items:center;gap:15px;border-bottom:1px solid var(--border)}
+.biq-academy .academy-masthead img{object-fit:contain;flex:none}
+.biq-academy.dark .academy-masthead img{filter:brightness(.85)}
+.biq-academy .academy-masthead h1{font-size:clamp(28px,3vw,40px);letter-spacing:-.05em;line-height:1.04;margin:0 0 5px}
+.biq-academy .academy-masthead p{font-size:13px;color:var(--quiet);margin:0}
+.biq-academy .academy-masthead .eyebrow{font-size:10px;margin-bottom:5px}
+.biq-academy .shell{max-width:1480px;margin:auto;grid-template-columns:224px minmax(0,1fr);min-height:calc(100vh - 180px)}
+.biq-academy .sidebar{top:0;height:100dvh;padding:20px 12px;gap:16px;align-self:start;overflow:hidden}
+.biq-academy .sidebar #nav{display:grid;align-content:start;gap:4px;overflow:auto}
+.biq-academy .sidebar #nav button{min-height:44px;font-size:14px;gap:9px;padding:10px 12px;white-space:normal}
+.biq-academy .sidebar #nav button span{font-size:18px;width:22px;flex:none;color:var(--primary)}
+.biq-academy .sidebar footer{font-size:11px;line-height:1.6;border-top:1px solid var(--border);padding-top:12px}
+.biq-academy .workspace{min-width:0;padding:24px clamp(16px,3vw,40px) 50px}
+.biq-academy .topbar{border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:24px;gap:10px}
+.biq-academy #main{max-width:1160px;margin:auto;min-width:0}
+.biq-academy #main section{max-width:100%}
+.biq-academy .pagehead h2{font-size:clamp(27px,3vw,40px);line-height:1.12;margin-bottom:9px}
+.biq-academy .pagehead p{font-size:15px;line-height:1.6}
+.biq-academy .eyebrow{letter-spacing:.11em;font-size:11px;color:var(--primary)}
+.biq-academy .academy-content-notice{padding:12px 16px;font-size:13px;border-left:3px solid var(--iq);background:var(--surface)}
+.biq-academy .academy-content-notice p{margin:4px 0}
+.biq-academy .academy-content-notice summary{min-height:32px;padding:4px 0;font-size:12px}
+.biq-academy .hero{isolation:isolate;overflow:hidden;background:var(--surface);padding:26px;min-height:190px;align-items:flex-start;flex-direction:column;justify-content:center}
+.biq-academy .hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--surface) 30%,transparent 100%),url("../assets/buildiq-sketch.webp") right center/auto 115% no-repeat;opacity:.5;pointer-events:none}
+.biq-academy.dark .hero:before{filter:invert(1) grayscale(1);mix-blend-mode:screen;opacity:.10}
+.biq-academy .hero h2{max-width:680px;font-size:clamp(24px,2.7vw,34px)}
+.biq-academy .hero button{align-self:flex-start;min-height:44px}
+.biq-academy .dashgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.biq-academy .dashcard{min-height:136px;padding:18px;gap:7px;overflow-wrap:anywhere}
+.biq-academy .dashcard .symbol{font-size:24px;line-height:1.2;color:var(--primary)}
+.biq-academy .dashcard strong{font-size:17px}
+.biq-academy .dashcard small{line-height:1.45}
+.biq-academy .ad-card{background:var(--surface);border-left:3px solid var(--iq)}
+.biq-academy .academy-dashboard-stats .statgrid{gap:15px}
+.biq-academy .metric{color:var(--primary);font-size:clamp(22px,3vw,32px);font-variant-numeric:tabular-nums}
+.biq-academy .academy-search{display:grid;gap:6px;margin-bottom:16px;max-width:100%}
+.biq-academy .academy-search input{width:100%;min-height:46px}
+.biq-academy .academy-part{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin:28px 0 12px;color:var(--quiet)}
+.biq-academy .lessonrow{border-radius:5px;padding:12px;min-height:68px;gap:12px}
+.biq-academy .lessonrow:disabled{opacity:.68}
+.biq-academy .lessonnum{border-radius:4px;font-size:13px}
+.biq-academy .pill{border-radius:4px;font-size:11px}
+.biq-academy .lecture-layout{grid-template-columns:minmax(0,1fr) minmax(168px,220px);gap:16px}
+.biq-academy .lecture{min-width:0;padding:clamp(20px,3vw,38px);overflow-wrap:anywhere}
+.biq-academy .lecture p{line-height:1.76}
+.biq-academy .outline{position:sticky;top:16px;overflow-wrap:anywhere}
+.biq-academy .outline .current{border-left:3px solid var(--iq)}
+.biq-academy .lecture-figure{border-radius:5px}
+.biq-academy .answers button{min-height:48px;padding:13px 15px;line-height:1.55;border-radius:5px}
+.biq-academy .answers button:not(:disabled):hover{background:var(--iq-hover);border-color:var(--primary)}
+.biq-academy .flash{border:1px solid var(--border);min-height:220px}
+.biq-academy .exam-nav button{min-height:44px}
+.biq-academy .exam-clock{font-weight:750;color:var(--primary)}
+.biq-academy .score{font-variant-numeric:tabular-nums}
+.biq-academy #main a{text-decoration:underline;text-underline-offset:2px;color:var(--primary);overflow-wrap:anywhere}
+.biq-academy #main :is(button,input,select,textarea){max-width:100%;min-height:44px}
+.biq-academy #main input[type=checkbox]{min-height:0}
+.biq-academy #main button.primary:not(:disabled):is(:hover,:focus-visible),.biq-academy .hero button:not(:disabled):hover{background:var(--primary);color:var(--primary-ink);filter:brightness(.9)}
+.biq-academy .legal-note{background:var(--surface);border-radius:5px}
+.biq-academy .source{overflow-wrap:anywhere}
+.biq-academy [hidden]{display:none!important}
+@media(min-width:1200px){
+ .biq-academy .academy-dashboard{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:start}
+ .biq-academy .academy-dashboard>.pagehead{grid-column:1/-1;margin-bottom:0}
+ .biq-academy .academy-dashboard>.hero{grid-column:1;grid-row:2;margin:0}
+ .biq-academy .academy-dashboard>.academy-dashboard-stats{grid-column:2;grid-row:2/4;margin:0;padding:18px}
+ .biq-academy .academy-dashboard-stats .statgrid{grid-template-columns:1fr}
+ .biq-academy .academy-dashboard-stats .statgrid>div{border-bottom:1px solid var(--border);padding-bottom:13px}
+ .biq-academy .academy-dashboard-stats .statgrid>div:last-child{border:0}
+ .biq-academy .academy-dashboard-stats h3{font-size:15px}
+ .biq-academy .academy-dashboard>.dashgrid{grid-column:1;margin:0}
+ .biq-academy .academy-dashboard>.academy-content-notice{grid-column:1/-1}
+}
+@media(max-width:1100px){.biq-academy .lecture-layout{grid-template-columns:minmax(0,1fr)}.biq-academy .outline{position:static;display:block}.biq-academy .dashgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .biq-academy .academy-masthead{padding:14px 5%;gap:10px}
+ .biq-academy .academy-masthead img{width:42px;height:42px}
+ .biq-academy .shell{display:block}
+ .biq-academy .sidebar{height:auto;top:0;padding:7px 10px;overflow:visible;z-index:5}
+ .biq-academy .sidebar #nav{display:flex;flex-flow:row nowrap;overflow:auto hidden;gap:5px}
+ .biq-academy .sidebar #nav button{white-space:nowrap;flex:0 0 auto;font-size:13px;padding:9px 13px}
+ .biq-academy .sidebar #nav button span{display:none}
+ .biq-academy .workspace{padding:14px 12px 40px}
+ .biq-academy .topbar{margin-bottom:18px;font-size:12px}
+ .biq-academy .hero{padding:20px;min-height:170px}
+ .biq-academy .hero:before{opacity:.23}
+ .biq-academy .dashcard{padding:13px;min-height:120px}
+ .biq-academy .dashcard strong{font-size:15px}
+ .biq-academy .statgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .biq-academy .statgrid small{font-size:11px}
+ .biq-academy .lecture{padding:18px}
+ .biq-academy .lessonrow .pill{display:block;font-size:10px;padding:3px 4px;max-width:74px;overflow-wrap:anywhere}
+ .biq-academy .lessonrow strong{font-size:14px}
+ .biq-academy .lessonrow small{font-size:12px}
+ .biq-academy .lessonrow{gap:8px;padding:10px}
+ .biq-academy .lessonnum{width:32px;height:36px}
+ .biq-academy #main section,.biq-academy #main .panel{padding:16px}
+}
+@media(max-width:340px){.biq-academy .dashgrid{grid-template-columns:1fr}.biq-academy .topbar>span{display:none}}

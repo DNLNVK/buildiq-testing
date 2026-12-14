@@ -40,3 +40,6 @@ Přehled tvarů pod tlačítky přidání je kompaktní klikací seznam všech p
 
 ## UI-NAV-01 – mobilní navigace
 V horní navigaci portálu musí být všechny názvy modulů čitelné bez vodorovného posouvání nebo oříznutí. Používej pružné mezery a velikost písma, zachovej 44px výšku ovládacích prvků a umožni zalomení na extrémně úzkém displeji. Platí pro všechny stránky se společnou hlavičkou; kontroluj šířky 320–430 px.
+
+## Academy / UI-ACA-01
+Testovací modul v academy/ vychází z produkční Academy v0.97.0 (1cf857168ad0cd7f05b3e910cec0c001df082de0); databáze academy.json je totožná, bez změn odpovědí a výukových pravidel. Používá společný design.css a lokální editorial.css. Všechny klíče profilu a rozepsané zkoušky jsou odděleny prefixem buildiq-testing-academy:. Motiv sdílí pouze buildiq-testing-theme. Neregistrovat service worker v testu. Zachovat skutečná data, uzamčení kapitol a skórování; žádné vymyšlené statistiky. Pro mobil zachovat aktivní studijní záložku a čitelnost obsahu.

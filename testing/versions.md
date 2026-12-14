@@ -46,3 +46,4 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 | `0.0.029tst` | 11. 12. 2026 | UI-NAV-01: společná horní navigace bez oříznutých názvů, responsivní mezery a typografie. Lokální Chromium: 15 šířek na izolované hlavičce. Issue #23. |
 
 | `0.0.030tst` | 11. 12. 2026 | K01: malé nenulové hodnoty se nezobrazují jako nula, jednotně v UI a PDF. Issue #24. |
+| `0.0.031tst` | 14. 12. 2026 | Academy: úplná lokální kopie v0.97.0 (609 otázek, 60 kapitol), Editorial UI, vyhledávání kapitol, oddělený profil, společná navigace. Issue #25. |
