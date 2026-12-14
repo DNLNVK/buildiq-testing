@@ -8,3 +8,9 @@ Výchozí SHA 32e33af5705901fa8b48b90526a97c6b7e44499e, verze aplikace 0.0.024ts
 - Statická kontrola 38 přímých odkazů na HTML ID: žádný chybějící.
 - Lokální prostředí má Chromium a Playwright, ale přímý přístup ke GitHubu selhal na DNS; skutečný prohlížečový test dosud neproveden. Testy s jednoduchou simulací DOM nenahrazují prohlížeč, responzivitu ani PDF tisk.
 - Bez změn běhového kódu či vizuálu. K01.7 zůstává otevřena, K02 pozastavena.
+
+## 0.0.030tst – opakovaná kontrola (14. 12. 2026)
+
+Výchozí SHA 16985bfd0aa82ba83952bfef36093a38c05b8fe8. Všech 16 testovacích souborů, dvě skupiny běhů ve V8 s importy simulovanými podle skutečných modulů: 62/62 a 44/44, celkem 106/106. Pokryty také dílčí rezervy, formát malých nenulových hodnot, výběr tvarů a nové UI logické funkce. Nejde o Node runner ani živý prohlížeč.
+
+Přímé curl požadavky na github.com a dnlnvk.github.io opět skončily chybou DNS (6); pokus o alternativní stažení ZIP také neuspěl. Chromium/Playwright jsou lokálně dostupné, nikoli aktuální zdrojový strom. Přidána opt-in stránka testing/k01-browser.html pro kontrolu ve skutečném prohlížeči uživatele ve dvou šířkách. Syntaxe skriptu ověřena, skutečný běh dosud neproveden. Neaktivuje CI, nic neodesílá a skutečný tisk nespouští. Ruční kontrola dotyku, kopírování a PDF stránkování zůstává otevřená. K01.7 pokračuje; K02 pozastavena. Běhová verze beze změny.
