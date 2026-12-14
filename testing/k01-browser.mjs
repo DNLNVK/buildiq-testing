@@ -23,10 +23,13 @@ async function suite(width){
  const row=i=>requireValue(all("#shapeList .shape-list-row")[i],"řádek "+i);
  const total=expected=>text("#total")===expected;
  say("\nRámec "+width+" px / skutečný viewport "+w.innerWidth+" px");
- check("verze a načtení editoru",()=>text(".preview-ribbon").includes("0.0.030tst")&&all("#main .field input").length===3);
+ check("verze a načtení editoru",()=>text(".preview-ribbon").includes("0.0.033tst")&&all("#main .field input").length===3);
  check("viewport odpovídá zadané šířce",()=>Math.abs(w.innerWidth-width)<=2);
  check("bez vodorovného přetečení stránky",()=>d.documentElement.scrollWidth<=d.documentElement.clientWidth+2);
  check("prázdný výpočet nelze uložit",()=>q("#storeCalculation").disabled);
+ const visible=s=>w.getComputedStyle(q(s)).display!=="none";const mobile=width<780;
+ check("hlavní tvar samostatně a nulové počty",()=>all("#mainShapeList .shape-list-row").length===1&&text("#showAdditions")==="Přípočty (0)"&&text("#showDeductions")==="Odečty (0)");
+ check("výchozí skupina a desktopové sloupce",()=>q("#shapeList").dataset.group==="additions"&&visible(".shape-group[data-kind=additions]")&&visible(".shape-group[data-kind=deductions]")===!mobile&&visible(".shape-group-tabs")===mobile);
  dims("10","2","1");
  check("hlavní kvádr 20 m³",()=>total("20,00 m³"));
  check("živý geometrický model",()=>all("#geometry path,#geometry polygon").length>0);
@@ -37,6 +40,8 @@ async function suite(width){
  check("přičtený tvar a jediný aktivní editor",()=>total("32,00 m³")&&all("#shapeList [aria-current=true]").length===1&&row(1).getAttribute("aria-current")==="true");
  click("#add");dims("0,1","0,1","0,2");
  check("malý odečet 0,002 m³ v seznamu",()=>row(2).textContent.includes("0,002 m³"));
+ check("počty, znaménka a automatické přepnutí",()=>text("#showAdditions")==="Přípočty (1)"&&text("#showDeductions")==="Odečty (1)"&&q("#shapeList").dataset.group==="deductions"&&row(1).querySelector(".shape-list-sign").textContent==="+"&&row(2).querySelector(".shape-list-sign").textContent==="−"&&visible(".shape-group[data-kind=additions]")===!mobile);
+ if(mobile){const before=text("#total");click("#showAdditions");check("mobilní záložka nemění editor ani výsledek",()=>visible(".shape-group[data-kind=additions]")&&!visible(".shape-group[data-kind=deductions]")&&row(2).getAttribute("aria-current")==="true"&&text("#total")===before);click("#showDeductions")}
  check("odečet bez možnosti dílčí rezervy",()=>!all("#main label").some(l=>l.textContent.includes("Použít dílčí rezervu")));
  row(0).click();
  check("výběr hlavního tvaru zachová rezervu i rozměry",()=>reserveCheck().checked&&q("#main .field input").value==="10");

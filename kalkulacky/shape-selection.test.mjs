@@ -1,7 +1,7 @@
 import {format} from "./core.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import {locateShape,shapeCards,otherShapeCards,shapeDisplayName,nextShapeName,shapeItemTotal} from "./shape-selection.mjs";
+import {locateShape,shapeCards,otherShapeCards,shapeDisplayName,nextShapeName,shapeItemTotal,shapeGroupForSelection} from "./shape-selection.mjs";
 const state={main:{name:"main"},additions:[{name:"A"},{name:"B"}],deductions:[{name:"D"}]};
 test("cards contain all rows in stable calculation order",()=>{assert.deepEqual(shapeCards(state).map(x=>x.row.name),["main","A","B","D"])});
 test("selection follows identity when earlier rows are removed",()=>{const s={...state,additions:[...state.additions]};const row=s.additions[1];s.additions.shift();assert.equal(locateShape(s,row).index,0);assert.equal(locateShape(s,row).row,row)});
@@ -34,3 +34,5 @@ test("shape list includes local reserve, count and excludes global reserve",()=>
 });
 
 test("small deduction in shape list",()=>{const r={shape:"cuboid",count:"1",values:{a:{raw:"0,1",unit:"m"},b:{raw:"0,1",unit:"m"},h:{raw:"0,2",unit:"m"}}};assert.equal(format(shapeItemTotal("deductions",r,"volume")),"0,002");});
+
+test("operation tab follows selected extra shape but not main",()=>{assert.equal(shapeGroupForSelection("additions","deductions"),"deductions");assert.equal(shapeGroupForSelection("deductions","additions"),"additions");assert.equal(shapeGroupForSelection("deductions","main"),"deductions");assert.equal(shapeGroupForSelection(undefined,"main"),"additions")});

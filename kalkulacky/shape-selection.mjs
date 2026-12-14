@@ -30,3 +30,6 @@ export function nextShapeName(kind,rows){
 export function shapeItemTotal(kind,row,mode){
  return kind==="deductions"?measure(row,mode,{allowZero:true}).total:calculate(row,[],mode,"0",[]).total;
 }
+
+// The main shape stays outside the operation groups and does not change the active tab.
+export function shapeGroupForSelection(current,kind){return kind==="additions"||kind==="deductions"?kind:current==="deductions"?"deductions":"additions";}

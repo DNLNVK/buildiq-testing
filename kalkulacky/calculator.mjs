@@ -1,4 +1,4 @@
-import {locateShape,otherShapeCards,shapeCards,shapeDisplayName,nextShapeName,shapeItemTotal} from "./shape-selection.mjs?v=0.0.030tst";
+import {locateShape,otherShapeCards,shapeCards,shapeDisplayName,nextShapeName,shapeItemTotal,shapeGroupForSelection} from "./shape-selection.mjs?v=0.0.033tst";
 import {baseShape,shapeOptions,regularShape} from "./shape-options.mjs?v=0.0.020tst";
 import {createWorksheet} from "./worksheet.mjs?v=0.0.024tst";
 import {buildSignatureSnapshot,renderSignature} from "./print-signature.mjs?v=0.0.030tst";
@@ -13,7 +13,7 @@ const blank=mode=>({main:fresh(mode),additions:[],deductions:[],reserve:"0"});
 const defaults=()=>({area:blank("area"),volume:blank("volume"),earth:blank("earth"),mode:"volume"});
 let saved=defaults();
 try{localStorage.removeItem(key)}catch{}
-let mode=saved.mode,state=saved[mode],result=null,selected=state.main;
+let mode=saved.mode,state=saved[mode],result=null,selected=state.main,visibleShapeGroup="additions";
 const el=(tag,txt)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x};
 
 function button(txt,fn){const b=el("button",txt);b.type="button";b.onclick=fn;return b}
@@ -48,6 +48,7 @@ function shapeLabel(kind,index,row){
 }
 function chooseShape(row,focusEditor=false){
  selected=locateShape(state,row).row;
+ visibleShapeGroup=shapeGroupForSelection(visibleShapeGroup,locateShape(state,selected).kind);
  render();
  if(focusEditor){
   $("editorTitle").focus({preventScroll:true});
@@ -61,23 +62,36 @@ function render(){
  $("main").replaceChildren();drawRow($("main"),active.row,active.index,active.kind==="main"?"deductions":active.kind);
  $("reserve").value=state.reserve;update()
 }
-function shapeAmount(kind,row){
- try{return (kind==="deductions"?"− ":kind==="additions"?"+ ":"")+format(shapeItemTotal(kind,row,mode))+" "+(mode==="area"?"m²":"m³")}catch{return "—"}
+function shapeAmount(kind,row,withSign=true){
+ try{return (withSign?(kind==="deductions"?"− ":kind==="additions"?"+ ":""):"")+format(shapeItemTotal(kind,row,mode))+" "+(mode==="area"?"m²":"m³")}catch{return "—"}
+}
+function showShapeGroup(kind){
+ visibleShapeGroup=kind;
+ $("shapeList").dataset.group=kind;
+ $("showAdditions").setAttribute("aria-pressed",String(kind==="additions"));
+ $("showDeductions").setAttribute("aria-pressed",String(kind==="deductions"));
 }
 function renderShapeList(){
  const host=$("shapeList"),previous=document.activeElement,focused=host.contains?.(previous)?previous?.dataset?.shapeKey:null;
- host.replaceChildren();
+ const groups={main:$("mainShapeList"),additions:$("additionShapeList"),deductions:$("deductionShapeList")};
+ for(const target of Object.values(groups))target.replaceChildren();
+ const a="Přípočty ("+state.additions.length+")",d="Odečty ("+state.deductions.length+")";
+ $("showAdditions").textContent=$("additionGroupTitle").textContent=a;
+ $("showDeductions").textContent=$("deductionGroupTitle").textContent=d;
+ showShapeGroup(visibleShapeGroup);
  for(const {kind,index,row} of shapeCards(state)){
   const key=kind+":"+index,btn=button("",()=>chooseShape(row,true));
   btn.className="shape-list-row";btn.dataset.shapeKey=key;
   btn.classList.toggle("main-shape-row",kind==="main");
   btn.setAttribute("aria-current",row===selected?"true":"false");
+  const sign=el("span",kind==="deductions"?"−":"+");sign.className="shape-list-sign";sign.setAttribute("aria-hidden","true");
   const title=el("span",shapeDisplayName(kind,index,row));title.className="shape-list-name";
   const type=el("small",SHAPES[row.shape].label),names=el("span");names.className="shape-list-label";names.append(title,type);
-  const amount=el("span",shapeAmount(kind,row));amount.className="shape-list-value";
-  btn.append(names,amount);host.append(btn);
+  const amount=el("span",shapeAmount(kind,row,false));amount.className="shape-list-value";
+  btn.append(sign,names,amount);groups[kind].append(btn);
   if(focused===key)btn.focus({preventScroll:true});
  }
+ for(const kind of ["additions","deductions"])if(!state[kind].length){const empty=el("p",kind==="additions"?"Žádné přípočty":"Žádné odečty");empty.className="shape-group-empty";groups[kind].append(empty)}
 }
 function renderAdditionalModels(){
  const host=$("additionalModels");host.replaceChildren();
@@ -97,8 +111,8 @@ function update(){$("storeCalculation").disabled=true;const active=locateShape(s
  if(combined){if($("geometryNote").textContent!=="Doplňte platné rozměry.")$("geometryNote").textContent="";$(earth?"earthHelp":"geometryHelp").textContent="Samostatné modely · případné překryvy zohledněte ručně."}$("additionCount").textContent="("+state.additions.length+")";const rawReserve=state.reserve.trim();const sliderValue=/^\d+(?:,\d+)?$/.test(rawReserve)?Number(rawReserve.replace(",",".")):NaN;const slider=$("reserveSlider");slider.value=String(Number.isFinite(sliderValue)?Math.min(30,Math.max(0,Math.round(sliderValue/5)*5)):0);slider.setAttribute("aria-valuetext",slider.value+" %");$("reserveHint").textContent=Number.isFinite(sliderValue)&&sliderValue!==Number(slider.value)?"Ruční hodnota: "+state.reserve+" %. Posuvník zobrazuje nejbližší krok.":"Libovolnou nezápornou hodnotu lze zadat ručně.";const u=mode==="area"?"m²":"m³";$("deductionCount").textContent="("+state.deductions.length+")";
  $("breakdown").replaceChildren();$("formula").replaceChildren();$("error").textContent="";$("notice").textContent="";result=null;$("copy").disabled=true;$("total").textContent="—";
  try{const x=calculate(state.main,state.deductions,mode,state.reserve,state.additions);const line=(name,v)=>{const d=el("div");d.className="line";d.append(el("span",name),el("strong",format(v)+" "+u));$("breakdown").append(d)};line("Hrubá hodnota",x.gross.total);line("Odečty",-x.deducted);line("Čistá hodnota",x.net);line("Dílčí rezervy",x.localReserve);line("Celková rezerva",x.globalReserve);if(x.localReserve>0&&x.globalReserve>0) $("notice").textContent="Dílčí a celková rezerva se kumulují." ;$("total").textContent=format(x.total)+" "+u;const f=format,dim=v=>v.toLocaleString("cs-CZ",{useGrouping:false,maximumSignificantDigits:15});const step=(label,formula)=>{const p=el("p");p.append(el("strong",label),el("br"),document.createTextNode(formula));$("formula").append(p)};const all=[x.primary,...x.added,...x.rows],sources=[state.main,...state.additions,...state.deductions];all.forEach((r,i)=>{const source=sources[i];const shape=SHAPES[source.shape];const values=Object.fromEntries(shape.fields.map((k,j)=>[k,dim(r.values[j])]));const expr=r.formula.replace(/[a-zA-Z]/g,k=>values[k]??k);const conversion=shape.fields.map((k,j)=>{const v=source.values[k];return v.unit==="m"?"":k+": "+v.raw+" "+v.unit+" = "+dim(r.values[j])+" m"}).filter(Boolean).join("; ");step(shapeLabel(i===0?"main":i<=x.added.length?"additions":"deductions",i===0?null:i<=x.added.length?i-1:i-x.added.length-1,source),(conversion?conversion+"; ":"")+r.formula+" = "+expr+" ≈ "+f(r.single)+" "+u+(r.count!==1?"; "+f(r.single)+" × "+r.count+" ≈ "+f(r.total)+" "+u:"")+(source.localReserveEnabled===true&&i<=x.added.length?"; dílčí rezerva "+source.localReserve+" %: "+f(r.total)+" × "+source.localReserve+" / 100 ≈ "+f(r.localReserve)+" "+u+"; včetně dílčí rezervy ≈ "+f(r.total+r.localReserve)+" "+u:""))});if(x.added.length)step("Součet přičtených tvarů",[x.primary,...x.added].map(r=>f(r.total)).join(" + ")+" ≈ "+f(x.gross.total)+" "+u);if(x.rows.length)step("Součet odečtů",x.rows.map(r=>f(r.total)).join(" + ")+" ≈ "+f(x.deducted)+" "+u);step("Čistá hodnota",f(x.gross.total)+" − "+f(x.deducted)+" ≈ "+f(x.net)+" "+u);if(x.localReserve>0)step("Dílčí rezervy",f(x.net)+" + "+f(x.localReserve)+" ≈ "+f(x.reserveBase)+" "+u);step("Celková hodnota včetně rezervy",f(x.reserveBase)+" × (1 + "+state.reserve+" / 100) ≈ "+f(x.total)+" "+u);result="BuildIQ · "+(mode==="area"?"Plocha":mode==="earth"?"Zemní práce":"Objem")+"\nHrubá hodnota: "+format(x.gross.total)+" "+u+"\nOdečty: "+format(x.deducted)+" "+u+"\nČistá hodnota: "+format(x.net)+" "+u+"\nDílčí rezervy: "+format(x.localReserve)+" "+u+"\nCelková rezerva: "+format(x.globalReserve)+" "+u+"\nCelkem: "+format(x.total)+" "+u;$("copy").disabled=false;$("storeCalculation").disabled=false}catch(e){$("error").textContent=e instanceof RangeError?e.message:"Doplňte platné rozměry."}}
-document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;saved.mode=mode;state=saved[mode];selected=state.main;render()});function addItem(kind){const name=nextShapeName(kind,state[kind]),row={...fresh(mode),name,defaultName:name};state[kind].push(row);chooseShape(row,true)}
-$("addShape").onclick=()=>addItem("additions");$("add").onclick=()=>addItem("deductions");$("reserve").oninput=()=>{state.reserve=$("reserve").value;update()};$("reserveSlider").oninput=()=>{state.reserve=$("reserveSlider").value;$("reserve").value=state.reserve;update()};$("reset").onclick=()=>{if(confirm("Vymazat tento výpočet?")){state=saved[mode]=blank(mode);selected=state.main;render()}};$("copy").onclick=async()=>{if(!result)return;try{await navigator.clipboard.writeText(result);$("notice").textContent="Výsledek zkopírován."}catch{$("notice").textContent="Kopírování není dostupné."}};$("theme").onclick=()=>{const on=document.documentElement.classList.toggle("dark");try{localStorage.setItem("buildiq-testing-theme",on?"dark":"light")}catch{}};render();
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;saved.mode=mode;state=saved[mode];selected=state.main;visibleShapeGroup="additions";render()});function addItem(kind){const name=nextShapeName(kind,state[kind]),row={...fresh(mode),name,defaultName:name};state[kind].push(row);chooseShape(row,true)}
+$("showAdditions").onclick=()=>showShapeGroup("additions");$("showDeductions").onclick=()=>showShapeGroup("deductions");$("addShape").onclick=()=>addItem("additions");$("add").onclick=()=>addItem("deductions");$("reserve").oninput=()=>{state.reserve=$("reserve").value;update()};$("reserveSlider").oninput=()=>{state.reserve=$("reserveSlider").value;$("reserve").value=state.reserve;update()};$("reset").onclick=()=>{if(confirm("Vymazat tento výpočet?")){state=saved[mode]=blank(mode);selected=state.main;visibleShapeGroup="additions";render()}};$("copy").onclick=async()=>{if(!result)return;try{await navigator.clipboard.writeText(result);$("notice").textContent="Výsledek zkopírován."}catch{$("notice").textContent="Kopírování není dostupné."}};$("theme").onclick=()=>{const on=document.documentElement.classList.toggle("dark");try{localStorage.setItem("buildiq-testing-theme",on?"dark":"light")}catch{}};render();
 
 const worksheet=createWorksheet();let snapshotSerial=0;
 function renderWorksheet(){
@@ -121,10 +135,10 @@ $("storeCalculation").onclick=()=>{
  $("calculationName").value="";renderWorksheet();$("notice").textContent="Výpočet přidán do dočasného listu.";
 };
 $("clearWorksheet").onclick=()=>{if(confirm("Vymazat celý dočasný list?")){worksheet.clear();renderWorksheet()}};
-function preparePrint(){renderSignature($("printWorksheet"),worksheet.list(),"0.0.030tst",new Date().toLocaleDateString("cs-CZ"))}
+function preparePrint(){renderSignature($("printWorksheet"),worksheet.list(),"0.0.033tst",new Date().toLocaleDateString("cs-CZ"))}
 $("exportWorksheet").onclick=()=>{if(!worksheet.list().length)return;preparePrint();window.print()};
 window.addEventListener("afterprint",()=>$("printWorksheet").replaceChildren());
-function resetSession(){saved=defaults();mode=saved.mode;state=saved[mode];selected=state.main;worksheet.clear();snapshotSerial=0;$("calculationName").value="";$("printWorksheet").replaceChildren();renderWorksheet();render()}
+function resetSession(){saved=defaults();mode=saved.mode;state=saved[mode];selected=state.main;visibleShapeGroup="additions";worksheet.clear();snapshotSerial=0;$("calculationName").value="";$("printWorksheet").replaceChildren();renderWorksheet();render()}
 window.addEventListener("pagehide",resetSession);
 window.addEventListener("pageshow",e=>{if(e.persisted)resetSession()});
 renderWorksheet();

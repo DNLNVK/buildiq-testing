@@ -49,3 +49,6 @@ Testovací modul v academy/ vychází z produkční Academy v0.97.0 (1cf857168ad
 
 ## UI-ACA-02 – studijní panel
 Vpravo na desktopu, pod obsahem na mobilu; skutečné zvládnuté kapitoly (podle mastery revision), ověřené bloky (správná kontrola nebo zvládnutá kapitola), série dnů z denní adaptivní aktivity, poslední zaznamenaný test a denní cíl 1 kapitola + 10 sledovaných odpovědí. Žádné fiktivní statistiky, žádný nový zásah do skórování; během zkoušky panel skrýt. Oblíbené otázky až po zavedení skutečného ukládání; prozatím odkaz Kartičky.
+
+## UI-INT-04 – skupiny přehledu tvarů (14. 12. 2026)
+Hlavní tvar samostatně přes celou šířku, nezapočítávat do počtu přípočtů. Na desktopu dva sloupce, na mobilu (do 779 px) dvě tlačítka Přípočty (N) / Odečty (N), vždy jen jedna skupina, výchozí Přípočty. Výběr či přidání vedlejšího tvaru zobrazí jeho skupinu; přepnutí skupiny samo nemění editor ani výpočet. Řádek: znaménko vlevo, název a typ uprostřed, množství vpravo včetně případné dílčí rezervy. Aktualizuje UI-INT-03 pouze v rozložení. Schváleno uživatelem v chatu 14. 12. 2026, #27.

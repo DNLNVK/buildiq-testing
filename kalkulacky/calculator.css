@@ -110,3 +110,24 @@
  .calc button.shape-list-row:is(:hover,:focus-visible){background:var(--iq-hover);color:var(--primary);border-color:var(--iq-hover-border)}
  .calc button.main-shape-row:is(:hover,:focus-visible){border-left-color:var(--iq)}
 }
+
+/* UI-INT-04: separate main shape, desktop operation columns, mobile operation tabs. */
+.calc #mainShapeList{margin-bottom:10px}
+.calc .shape-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.calc .shape-group{min-width:0;margin:0;padding:0;border:0}
+.calc .shape-group h3{margin:0 0 5px;padding:4px 2px;font-size:12px;color:var(--quiet);font-weight:650}
+.calc .shape-group-empty{font-size:12px;color:var(--quiet);padding:9px 5px;margin:0}
+.calc .shape-group-tabs{display:none}
+.calc button.shape-list-row{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:5px;padding:7px 5px}
+.calc .shape-list-sign{font-weight:700;font-size:16px;text-align:center;color:var(--primary)}
+.calc .shape-list-value{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right;font-size:12px}
+.calc .shape-list-label{min-width:0}
+@media(max-width:779px){
+ .calc .shape-group-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+ .calc .shape-group-tabs button{min-height:44px;font-size:13px;font-weight:650;padding:7px 5px}
+ .calc .shape-group-tabs button[aria-pressed=true]{background:var(--pale);color:var(--primary);border-color:var(--iq)}
+ .calc .shape-groups{display:block}
+ .calc .shape-group h3{display:none}
+ .calc #shapeList[data-group=additions] .shape-group[data-kind=deductions],.calc #shapeList[data-group=deductions] .shape-group[data-kind=additions]{display:none}
+ .calc button.shape-list-row{grid-template-columns:20px minmax(0,1fr) auto;gap:8px;padding:8px 9px}
+}
