@@ -100,3 +100,57 @@
  .biq-academy #main section,.biq-academy #main .panel{padding:16px}
 }
 @media(max-width:340px){.biq-academy .dashgrid{grid-template-columns:1fr}.biq-academy .topbar>span{display:none}}
+
+/* UI-ACA-02: the study rail is independent of the current content and never narrows an exam. */
+.biq-academy .academy-content-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;max-width:1160px;margin:auto}
+.biq-academy .academy-content-grid #main{width:100%;margin:0;min-width:0}
+.biq-academy #main.academy-dashboard{display:block}
+.biq-academy #main.academy-dashboard>.pagehead{margin-bottom:20px}
+.biq-academy #main.academy-dashboard>.hero{margin-bottom:16px}
+.biq-academy #main.academy-dashboard>.dashgrid{margin-bottom:16px}
+.biq-academy #studyRail{min-width:0;display:grid;gap:12px}
+.biq-academy #studyRail .study-panel{min-width:0;margin:0;padding:16px;border:1px solid var(--border);border-radius:5px;background:var(--surface);box-shadow:none}
+.biq-academy #studyRail h3{font-size:15px;line-height:1.35;letter-spacing:-.02em;margin:0 0 14px}
+.biq-academy .study-overview{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center}
+.biq-academy .study-ring{position:relative;width:104px;aspect-ratio:1}
+.biq-academy .study-ring svg{width:100%;height:100%;fill:none;stroke-width:7;display:block}
+.biq-academy .study-ring-track{stroke:var(--border)}
+.biq-academy .study-ring-value{stroke:var(--iq);stroke-linecap:round}
+.biq-academy .study-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.biq-academy .study-ring strong{font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.biq-academy .study-ring small{font-size:10px}
+.biq-academy .study-counts{border-left:1px solid var(--border);padding-left:10px;display:grid;gap:10px}
+.biq-academy .study-counts>div,.biq-academy .study-streak{display:flex;align-items:center;gap:8px;min-width:0}
+.biq-academy .study-counts strong,.biq-academy .study-counts small,.biq-academy .study-streak strong,.biq-academy .study-streak small{display:block;line-height:1.35}
+.biq-academy .study-counts strong{font-size:12px;white-space:nowrap}
+.biq-academy .study-counts small,.biq-academy .study-streak small{font-size:11px}
+.biq-academy .study-icon{width:22px;height:22px;flex:none;color:var(--primary)}
+.biq-academy .study-counts .study-icon{width:18px;height:18px;color:var(--quiet)}
+.biq-academy .study-streak{border-top:1px solid var(--border);padding-top:12px;margin-top:12px}
+.biq-academy .study-streak>div{flex:1}
+.biq-academy .study-streak strong{font-size:15px}
+.biq-academy #studyRail .study-link{display:flex;align-items:center;gap:9px;text-align:left;width:100%;margin:0 0 6px;padding:9px;min-height:48px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--ink)}
+.biq-academy #studyRail .study-link:last-child{margin-bottom:0}
+.biq-academy #studyRail .study-link:is(:hover,:focus-visible){background:var(--iq-hover);border-color:var(--iq-hover-border);color:var(--primary)}
+.biq-academy .study-link>span:nth-child(2){flex:1;min-width:0}
+.biq-academy .study-link strong,.biq-academy .study-link small{display:block;line-height:1.35;overflow-wrap:anywhere}
+.biq-academy .study-link strong{font-size:13px}
+.biq-academy .study-link small{font-size:11px;font-weight:400}
+.biq-academy .study-chevron{height:6px;width:6px;transform:rotate(-45deg);border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;flex:none}
+.biq-academy #studyRail .study-goal{background:var(--pale)}
+.biq-academy .study-goal-title{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.biq-academy #studyRail .study-goal-title h3{margin:0}
+.biq-academy .study-goal p{font-size:12px;line-height:1.5;margin:0 0 10px}
+.biq-academy .study-goal-detail{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin:4px 0}
+.biq-academy .study-goal progress{display:block;width:100%;height:7px;appearance:none;border:0;border-radius:20px;background:var(--border);overflow:hidden;margin-top:7px;accent-color:var(--primary)}
+.biq-academy .study-goal progress::-webkit-progress-bar{background:var(--border)}
+.biq-academy .study-goal progress::-webkit-progress-value{background:var(--iq);border-radius:20px}
+.biq-academy .study-goal progress::-moz-progress-bar{background:var(--iq);border-radius:20px}
+@media(min-width:1200px){
+ .biq-academy .academy-content-grid.with-study-rail{grid-template-columns:minmax(0,1fr) 278px;gap:18px}
+ .biq-academy .with-study-rail .lecture-layout{grid-template-columns:minmax(0,1fr)}
+ .biq-academy .with-study-rail .outline{position:static;display:block}
+ .biq-academy .with-study-rail .dashgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1199px){.biq-academy #studyRail{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}}
+@media(max-width:700px){.biq-academy #studyRail{grid-template-columns:1fr}.biq-academy .study-overview{grid-template-columns:104px minmax(0,1fr)}}

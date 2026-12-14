@@ -8,10 +8,13 @@ function academyEnhance(root){
  const nav=document.querySelector('#nav [aria-current="page"]');
  document.getElementById("academyRoute").textContent=nav?.dataset.route||"Studijní přehled";
  const dashboard=!!root.querySelector(".hero")&&!!root.querySelector(".dashgrid");
+ const rail=document.getElementById("studyRail"),route=nav?.dataset.route;
+ const show=typeof dataStatus!=="undefined"&&dataStatus==="ready"&&(dashboard||route==="Nauč mě to"||route==="Studijní plán");
+ rail.hidden=!show;rail.parentElement.classList.toggle("with-study-rail",show);if(show)academyRefreshProgress();
  root.classList.toggle("academy-dashboard",dashboard);
  const note=root.querySelector(':scope > aside[role="note"]');
  if(note){note.classList.add("academy-content-notice");if(dashboard)root.append(note)}
- if(dashboard){const stats=root.querySelector(":scope > .panel > .statgrid")?.parentElement;if(stats){stats.classList.add("academy-dashboard-stats");const title=document.createElement("h3");title.textContent="Můj studijní přehled";stats.prepend(title)}}
+ if(dashboard){const stats=root.querySelector(":scope > .panel > .statgrid")?.parentElement;if(stats){stats.classList.add("academy-dashboard-stats");stats.hidden=show}}
  const lists=[...root.querySelectorAll(".lessonlist")];if(!lists.length)return;
  const wrap=document.createElement("div");wrap.className="academy-search";
  const input=document.createElement("input");input.type="search";input.placeholder="Hledat název nebo kód kapitoly…";input.setAttribute("aria-label","Hledat kapitolu");

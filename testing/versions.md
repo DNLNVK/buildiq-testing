@@ -47,3 +47,4 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 
 | `0.0.030tst` | 11. 12. 2026 | K01: malé nenulové hodnoty se nezobrazují jako nula, jednotně v UI a PDF. Issue #24. |
 | `0.0.031tst` | 14. 12. 2026 | Academy: úplná lokální kopie v0.97.0 (609 otázek, 60 kapitol), Editorial UI, vyhledávání kapitol, oddělený profil, společná navigace. Issue #25. |
+| `0.0.032tst` | 14. 12. 2026 | Academy: pravý studijní panel podle reference, kruhový postup, série dnů, rychlé odkazy, denní cíl, živá data bez změny výukových pravidel. Issue #26. |

@@ -43,3 +43,6 @@ V horní navigaci portálu musí být všechny názvy modulů čitelné bez vodo
 
 ## Academy / UI-ACA-01
 Testovací modul v academy/ vychází z produkční Academy v0.97.0 (1cf857168ad0cd7f05b3e910cec0c001df082de0); databáze academy.json je totožná, bez změn odpovědí a výukových pravidel. Používá společný design.css a lokální editorial.css. Všechny klíče profilu a rozepsané zkoušky jsou odděleny prefixem buildiq-testing-academy:. Motiv sdílí pouze buildiq-testing-theme. Neregistrovat service worker v testu. Zachovat skutečná data, uzamčení kapitol a skórování; žádné vymyšlené statistiky. Pro mobil zachovat aktivní studijní záložku a čitelnost obsahu.
+
+## UI-ACA-02 – studijní panel
+Vpravo na desktopu, pod obsahem na mobilu; skutečné zvládnuté kapitoly (podle mastery revision), ověřené bloky (správná kontrola nebo zvládnutá kapitola), série dnů z denní adaptivní aktivity, poslední zaznamenaný test a denní cíl 1 kapitola + 10 sledovaných odpovědí. Žádné fiktivní statistiky, žádný nový zásah do skórování; během zkoušky panel skrýt. Oblíbené otázky až po zavedení skutečného ukládání; prozatím odkaz Kartičky.

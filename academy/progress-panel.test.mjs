@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+const stats=vm.runInNewContext(fs.readFileSync(new URL("./progress-panel.js",import.meta.url),"utf8")+";academyProgressStats");
+const chapters=[{code:"A1",blocks:[{},{}]},{code:"A2",blocks:[{},{}]}],now=new Date(2026,11,14,12);
+test("empty profile shows zero real progress",()=>{const s=stats({},chapters,[],now);assert.equal(s.percent,0);assert.equal(s.checked,0);assert.equal(s.streak,0);assert.equal(s.goals,0);assert.equal(s.last,null)});
+test("mastered and checked blocks are not double counted",()=>{const s=stats({lectureConcepts:{"A1:0":{right:1},"A2:1":{right:1}}},chapters,[0,0,9],now);assert.equal(s.done,1);assert.equal(s.percent,50);assert.equal(s.checked,3);assert.equal(s.blocks,4)});
+test("streak, daily goals and latest test use recorded data",()=>{const p={adaptive:{days:{"2026-12-14":{answers:12,chapters:1},"2026-12-13":{answers:1},"2026-12-12":{chapters:1},"2026-12-10":{answers:5}}},history:[{date:"2026-12-13T10:00:00Z",score:84},{date:"2026-12-12T10:00:00Z",score:99}]};const before=JSON.stringify(p),s=stats(p,chapters,[0],now);assert.equal(s.streak,3);assert.equal(s.goals,2);assert.equal(s.last.score,84);assert.equal(JSON.stringify(p),before)});
+test("yesterday streak remains until a full missed day",()=>{const p={adaptive:{days:{"2026-12-13":{answers:1}}}};assert.equal(stats(p,chapters,[],now).streak,1);assert.equal(stats(p,chapters,[],new Date(2026,11,15,12)).streak,0)});
