@@ -23,7 +23,7 @@ async function suite(width){
  const row=i=>requireValue(all("#shapeList .shape-list-row")[i],"řádek "+i);
  const total=expected=>text("#total")===expected;
  say("\nRámec "+width+" px / skutečný viewport "+w.innerWidth+" px");
- check("verze a načtení editoru",()=>text(".preview-ribbon").includes("0.0.033tst")&&all("#main .field input").length===3);
+ check("verze a načtení editoru",()=>text(".preview-ribbon").includes("0.0.034tst")&&all("#main .field input").length===3);
  check("viewport odpovídá zadané šířce",()=>Math.abs(w.innerWidth-width)<=2);
  check("bez vodorovného přetečení stránky",()=>d.documentElement.scrollWidth<=d.documentElement.clientWidth+2);
  check("prázdný výpočet nelze uložit",()=>q("#storeCalculation").disabled);
@@ -56,6 +56,13 @@ async function suite(width){
  check("duplikace odečtu",()=>all("#shapeList .shape-list-row").length===4&&total("29,40 m³"));
  btn("Odstranit").click();
  check("odstranění odečtu",()=>all("#shapeList .shape-list-row").length===3&&total("31,50 m³"));
+ check("hlavní tvar nemá tlačítko odebrání",()=>all("#mainShapeList .shape-list-remove").length===0);
+ click("#add");dims("1","1","1");
+ click("#deductionShapeList .shape-list-item:last-child .shape-list-remove");
+ check("odebrání aktivního odečtu z přehledu",()=>total("31,50 m³")&&text("#showDeductions")==="Odečty (1)"&&row(0).getAttribute("aria-current")==="true"&&d.activeElement===row(2));
+ click("#addShape");dims("1","1","1");row(0).click();
+ click("#additionShapeList .shape-list-item:last-child .shape-list-remove");
+ check("odebrání neaktivního přípočtu z přehledu",()=>total("31,50 m³")&&text("#showAdditions")==="Přípočty (1)"&&row(0).getAttribute("aria-current")==="true"&&row(1).textContent.includes("10,00 m³"));
  set(q("#calculationName"),"K01 test B");click("#storeCalculation");
  check("dva nezávislé uložené výpočty",()=>all("#worksheetRows .worksheet-row").length===2&&text("#worksheetRows").includes("33,60 m³")&&text("#worksheetRows").includes("31,50 m³"));
  let called=false;const originalPrint=w.print;

@@ -131,3 +131,8 @@
  .calc #shapeList[data-group=additions] .shape-group[data-kind=deductions],.calc #shapeList[data-group=deductions] .shape-group[data-kind=additions]{display:none}
  .calc button.shape-list-row{grid-template-columns:20px minmax(0,1fr) auto;gap:8px;padding:8px 9px}
 }
+
+.calc .shape-list-item{display:flex;align-items:stretch}
+.calc .shape-list-item .shape-list-row{flex:1;min-width:0;width:auto}
+.calc button.shape-list-remove{flex:0 0 44px;min-height:44px;padding:0;background:var(--surface);color:var(--ink);border:1px solid transparent;border-bottom-color:var(--border);font-size:18px}
+.calc button.shape-list-remove:is(:hover,:focus-visible){background:var(--iq-hover);color:var(--primary);border-color:var(--iq-hover-border)}

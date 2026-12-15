@@ -50,3 +50,4 @@ V 0.0.008tst jsou nulové rozměry u odečtů povoleny; hlavní tvar stále vyž
 | `0.0.032tst` | 14. 12. 2026 | Academy: pravý studijní panel podle reference, kruhový postup, série dnů, rychlé odkazy, denní cíl, živá data bez změny výukových pravidel. Issue #26. |
 
 | `0.0.033tst` | 14. 12. 2026 | K01: hlavní tvar samostatně, desktop přípočty a odečty ve sloupcích, mobil záložky s počty, znaménka vlevo. Issue #27. |
+| `0.0.034tst` | 15. 12. 2026 | K01: odebrání přípočtu nebo odečtu přímo z přehledu tvarů při zachování zobrazení množství. Issue #28. |

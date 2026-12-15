@@ -1,4 +1,4 @@
-import {locateShape,otherShapeCards,shapeCards,shapeDisplayName,nextShapeName,shapeItemTotal,shapeGroupForSelection} from "./shape-selection.mjs?v=0.0.033tst";
+import {locateShape,otherShapeCards,shapeCards,shapeDisplayName,nextShapeName,shapeItemTotal,shapeGroupForSelection} from "./shape-selection.mjs?v=0.0.034tst";
 import {baseShape,shapeOptions,regularShape} from "./shape-options.mjs?v=0.0.020tst";
 import {createWorksheet} from "./worksheet.mjs?v=0.0.024tst";
 import {buildSignatureSnapshot,renderSignature} from "./print-signature.mjs?v=0.0.030tst";
@@ -41,10 +41,17 @@ function drawRow(parent,row,index,kind="deductions"){
  check.onchange=()=>{row.localReserveEnabled=check.checked;controls.hidden=!check.checked;update()};sl.oninput=()=>{row.localReserve=sl.value;input.value=sl.value;sync();update()};sync();
  }
  if(!isMain&&!addition){const hint=el("p","U odečtu lze zadat i nulový rozměr.");hint.className="quiet";parent.append(hint)}
- if(!isMain){const a=el("div");a.className="ded-actions";a.append(button("Duplikovat",()=>{const copy=JSON.parse(JSON.stringify(row)),name=nextShapeName(kind,state[kind]);copy.defaultName=name;copy.name=row.name?.trim()&&row.name!==row.defaultName?row.name+" – kopie":name;state[kind].splice(index+1,0,copy);chooseShape(copy,true)}),button("Odstranit",()=>{state[kind].splice(index,1);if(selected===row)selected=state.main;render()}));parent.append(a)}
+ if(!isMain){const a=el("div");a.className="ded-actions";a.append(button("Duplikovat",()=>{const copy=JSON.parse(JSON.stringify(row)),name=nextShapeName(kind,state[kind]);copy.defaultName=name;copy.name=row.name?.trim()&&row.name!==row.defaultName?row.name+" – kopie":name;state[kind].splice(index+1,0,copy);chooseShape(copy,true)}),button("Odstranit",()=>removeShape(kind,row)));parent.append(a)}
 }
 function shapeLabel(kind,index,row){
  return shapeDisplayName(kind,index,row)+" · "+SHAPES[row.shape].label;
+}
+function removeShape(kind,row){
+ const index=state[kind].indexOf(row);
+ if(index<0)return;
+ state[kind].splice(index,1);
+ if(selected===row)selected=state.main;
+ render();
 }
 function chooseShape(row,focusEditor=false){
  selected=locateShape(state,row).row;
@@ -88,7 +95,20 @@ function renderShapeList(){
   const title=el("span",shapeDisplayName(kind,index,row));title.className="shape-list-name";
   const type=el("small",SHAPES[row.shape].label),names=el("span");names.className="shape-list-label";names.append(title,type);
   const amount=el("span",shapeAmount(kind,row,false));amount.className="shape-list-value";
-  btn.append(sign,names,amount);groups[kind].append(btn);
+  btn.append(sign,names,amount);
+  if(kind==="main"){
+   groups[kind].append(btn);
+  }else{
+   const item=el("div");item.className="shape-list-item";
+   const remove=button("−",()=>{
+    removeShape(kind,row);
+    const next=groups[kind].querySelectorAll(".shape-list-row");
+    (next[index]??next[index-1]??groups.main.querySelector(".shape-list-row")).focus({preventScroll:true});
+   });
+   remove.className="shape-list-remove";
+   remove.setAttribute("aria-label","Odebrat: "+title.textContent);
+   item.append(btn,remove);groups[kind].append(item);
+  }
   if(focused===key)btn.focus({preventScroll:true});
  }
  for(const kind of ["additions","deductions"])if(!state[kind].length){const empty=el("p",kind==="additions"?"Žádné přípočty":"Žádné odečty");empty.className="shape-group-empty";groups[kind].append(empty)}
@@ -135,7 +155,7 @@ $("storeCalculation").onclick=()=>{
  $("calculationName").value="";renderWorksheet();$("notice").textContent="Výpočet přidán do dočasného listu.";
 };
 $("clearWorksheet").onclick=()=>{if(confirm("Vymazat celý dočasný list?")){worksheet.clear();renderWorksheet()}};
-function preparePrint(){renderSignature($("printWorksheet"),worksheet.list(),"0.0.033tst",new Date().toLocaleDateString("cs-CZ"))}
+function preparePrint(){renderSignature($("printWorksheet"),worksheet.list(),"0.0.034tst",new Date().toLocaleDateString("cs-CZ"))}
 $("exportWorksheet").onclick=()=>{if(!worksheet.list().length)return;preparePrint();window.print()};
 window.addEventListener("afterprint",()=>$("printWorksheet").replaceChildren());
 function resetSession(){saved=defaults();mode=saved.mode;state=saved[mode];selected=state.main;visibleShapeGroup="additions";worksheet.clear();snapshotSerial=0;$("calculationName").value="";$("printWorksheet").replaceChildren();renderWorksheet();render()}
