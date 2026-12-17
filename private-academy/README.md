@@ -16,9 +16,11 @@ Nastav konfiguraci podle `wrangler.example.jsonc` a ulož hodnoty
 `AUTH_URL`, `AUTH_PUBLIC_KEY`, `OWNER_ID`, `OWNER_USERNAME` a `OWNER_EMAIL` ve Workeru.
 `OWNER_ID` je identifikátor uživatele Supabase. `AUTH_PUBLIC_KEY` je publishable klíč.
 
-Adresář `site` je sestavená distribuce Academy se schválenými aktivy.
-Před nasazením napoj ukládání a obnovu profilu v klientu na API. Zápis posílá
-`{revision, progress}` metodou PUT na `/api/progress`. Při konfliktu musí klient
-stáhnout aktuální revizi a změny sloučit před opakováním zápisu.
+Spusť `node private-academy/build-site.mjs` z kořene testovacího repozitáře.
+Vytvoří distribuci `private-academy/site` a doplní synchronizaci pouze do
+soukromého sestavení Academy. Ověř kompatibilitu při každé změně zdrojové verze.
+Pokrok se načítá při otevření aplikace. Neodeslané změny zůstávají v prohlížeči
+a zkusí se odeslat po obnově připojení. Souběžné změny stejné hodnoty se
+nepřepisují. Dokončení na více zařízeních vyžaduje test na skutečné službě.
 Přihlášení trvá po dobu platnosti přístupového tokenu, maximálně jednu hodinu.
 Před soukromým používáním ověř přímé adresy statických souborů a stav veřejných kopií včetně zdrojových repozitářů.
