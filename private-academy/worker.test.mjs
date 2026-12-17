@@ -65,3 +65,15 @@ test("private Academy gates assets and progress, and refuses stale writes", asyn
     revision: 1, progress: { passed: [], history: [] },
   });
 });
+
+test("redirects HTTP reads and rejects HTTP credential submissions", async () => {
+  const redirect = await worker.fetch(new Request("http://academy.example/academy/"), {});
+  assert.equal(redirect.status, 308);
+  assert.equal(redirect.headers.get("location"), "https://academy.example/academy/");
+  const rejected = await worker.fetch(new Request("http://academy.example/login", {method:"POST"}), {});
+  assert.equal(rejected.status, 400);
+  const form = await worker.fetch(new Request("https://academy.example/login"), {});
+  const html = await form.text();
+  assert.equal((html.match(/<input /g) || []).length, 2);
+  assert.equal((html.match(/<button>/g) || []).length, 1);
+});

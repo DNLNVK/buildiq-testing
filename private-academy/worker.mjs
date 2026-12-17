@@ -19,13 +19,15 @@ function json(data, status = 200) {
 function loginPage(error = "", status = 200) {
   return response(`<!doctype html><html lang="cs"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Přihlášení do BuildIQ</title><main><h1>BuildIQ Academy</h1>
-<p role="status">${error}</p><form method="post" action="/login">
-<p><label>Jméno <input name="username" autocomplete="username" required></label></p>
+<title>Přihlášení do BuildIQ</title>
+<style>body{min-height:100vh;margin:0;display:grid;place-items:center}main{width:min(22rem,90vw)}label,input{display:block;width:100%;box-sizing:border-box}form button{display:block;margin:1rem auto 0}</style>
+<main><h1>BuildIQ Academy</h1>
+${error ? `<p role="alert">${error}</p>` : ""}<form method="post" action="/login">
+<p><label>Přihlašovací jméno <input name="username" autocomplete="username" required></label></p>
 <p><label>Heslo <input name="password" type="password" autocomplete="current-password" required></label></p>
 <button>Přihlásit se</button></form></main></html>`, status, {
     "Content-Type": "text/html; charset=utf-8",
-    "Content-Security-Policy": "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   });
 }
 
@@ -112,6 +114,11 @@ async function handle(request, env) {
   const url = new URL(request.url);
   const { pathname } = url;
   const method = request.method;
+  if (url.protocol !== "https:") {
+    if (method !== "GET" && method !== "HEAD") return json({ error: "https_required" }, 400);
+    url.protocol = "https:";
+    return response(null, 308, { Location: url.href });
+  }
   if (method !== "GET" && method !== "HEAD" && request.headers.get("Origin") !== url.origin) {
     return json({ error: "invalid_origin" }, 403);
   }
