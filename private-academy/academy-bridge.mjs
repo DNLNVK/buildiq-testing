@@ -123,8 +123,10 @@ export function createAcademyBridge({ status, onConflict = () => {}, storage = l
 
 export function startAcademyBridge() {
   const panel = document.createElement("aside");
+  panel.className = "academy-account";
   panel.setAttribute("aria-label", "Soukromý účet");
   const status = document.createElement("span");
+  status.className = "academy-account-status";
   status.setAttribute("role", "status");
   const form = document.createElement("form");
   form.action = "/logout";
@@ -133,9 +135,10 @@ export function startAcademyBridge() {
   logout.textContent = "Odhlásit se";
   form.append(logout);
   const choices = document.createElement("div");
+  choices.className = "academy-account-choices";
   choices.hidden = true;
-  panel.append(status, choices, form);
-  document.querySelector(".mast").after(panel);
+  panel.append(status, form, choices);
+  document.querySelector(".mast").before(panel);
   const bridge = createAcademyBridge({
     status: message => { status.textContent = message; },
     onConflict: () => { choices.hidden = false; },
