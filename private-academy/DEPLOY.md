@@ -5,9 +5,9 @@ private test Worker. Disable preview builds. Leave other project deployments alo
 
 | Setting | Value |
 | --- | --- |
-| Worker name | `buildiq-academy-private` |
+| Cloudflare test Worker name | `buildiq-testing` |
 | Build command, repository root | `node private-academy/prepare-deploy.mjs` |
-| Deploy command, repository root | `npx wrangler deploy --config private-academy/wrangler.jsonc` |
+| Deploy command, repository root | `npx --yes wrangler@4.175.0 deploy --config private-academy/wrangler.jsonc --name buildiq-testing` |
 | Build variable | `BUILD_IQ_D1_DATABASE_ID`, from the provisioned D1 database |
 
 Add the runtime settings listed in the README under Worker Settings before
