@@ -17,15 +17,74 @@ function json(data, status = 200) {
 }
 
 function loginPage(error = "", status = 200) {
-  return response(`<!doctype html><html lang="cs"><meta charset="utf-8">
+  return response(`<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Přihlášení do BuildIQ</title>
-<style>body{min-height:100vh;margin:0;display:grid;place-items:center}main{width:min(22rem,90vw)}label,input{display:block;width:100%;box-sizing:border-box}form button{display:block;margin:1rem auto 0}</style>
-<main><h1>BuildIQ Academy</h1>
-${error ? `<p role="alert">${error}</p>` : ""}<form method="post" action="/login">
-<p><label>Přihlašovací jméno <input name="username" autocomplete="username" required></label></p>
-<p><label>Heslo <input name="password" type="password" autocomplete="current-password" required></label></p>
-<button>Přihlásit se</button></form></main></html>`, status, {
+<title>Přihlášení do BuildIQ Academy</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper:#f7f7f4; --surface:#fff; --ink:#252925; --border:#d6dcd2;
+    --iq:#83b833; --primary:#426617; --primary-ink:#fff; --hover:#edf3df;
+    --error:#a83138;
+    font:16px/1.55 Inter, Arial, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme:dark) {
+    :root {
+      color-scheme:dark;
+      --paper:#191e1a; --surface:#242b24; --ink:#f0f3eb; --border:#465245;
+      --iq:#a6d25c; --primary:#b5db76; --primary-ink:#202a16; --hover:#36452a;
+      --error:#ffc3c3;
+    }
+  }
+  * { box-sizing:border-box; }
+  body {
+    min-height:100vh; min-height:100svh; margin:0; padding:24px;
+    display:grid; place-items:center; background:var(--paper); color:var(--ink);
+  }
+  main {
+    width:min(100%, 400px); padding:clamp(20px, 6vw, 36px);
+    background:var(--surface); border:1px solid var(--border); border-radius:5px;
+  }
+  .wordmark {
+    display:flex; align-items:center; gap:8px;
+    font-size:30px; font-weight:800; letter-spacing:-.05em; line-height:1;
+  }
+  .wordmark b { color:var(--iq); }
+  h1 { margin:20px 0 24px; font-size:clamp(24px, 7vw, 30px); line-height:1.15; letter-spacing:-.035em; }
+  form { display:grid; gap:16px; }
+  label { display:grid; gap:6px; font-size:14px; font-weight:650; }
+  input, button { min-height:44px; border-radius:5px; font:inherit; }
+  input { width:100%; padding:8px 12px; color:var(--ink); background:var(--paper); border:1px solid var(--border); }
+  input:hover { border-color:var(--primary); }
+  :is(input, button):focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+  button {
+    justify-self:center; padding:8px 24px; margin-top:4px;
+    border:1px solid var(--primary); background:var(--primary); color:var(--primary-ink);
+    font-weight:700; cursor:pointer;
+  }
+  button:hover { background:var(--hover); color:var(--primary); }
+  .login-error {
+    margin:0 0 16px; padding:8px 12px; border:1px solid var(--error);
+    border-radius:5px; color:var(--error); font-size:14px;
+  }
+</style>
+</head>
+<body>
+<main>
+<div class="wordmark"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M2 28l7-4v12l-7 4zm10-13 12-7v28H12z"/><path fill="var(--iq)" d="M26 8l12 7v21H26z"/></svg><span>Build<b>IQ</b></span></div>
+<h1>Přihlášení do Academy</h1>
+${error ? `<p class="login-error" role="alert">${error}</p>` : ""}
+<form method="post" action="/login">
+<label>Přihlašovací jméno<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+<label>Heslo<input name="password" type="password" autocomplete="current-password" required></label>
+<button>Přihlásit se</button>
+</form>
+</main>
+</body>
+</html>`, status, {
     "Content-Type": "text/html; charset=utf-8",
     "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   });
